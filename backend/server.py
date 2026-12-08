@@ -522,6 +522,8 @@ class BackendState:
             room_id = f"room_{uuid.uuid4().hex[:8]}"
             host_entry = self._lobby_public_entry(account, True)
             host_entry["device"] = str(payload.get("device", "PC"))
+            host_entry["network_role"] = "HOST"
+            host_entry["connection_status"] = "CONNECTED"
             room = {
                 "room_id": room_id,
                 "host_id": pid,
@@ -564,6 +566,8 @@ class BackendState:
                     return 409, {"ok": False, "error": "Race room is full"}
                 entry = self._lobby_public_entry(account, True)
                 entry["device"] = str(payload.get("device", "PC"))
+                entry["network_role"] = "CLIENT"
+                entry["connection_status"] = "CONNECTED"
                 players.append(entry)
                 room["players"] = players
             room["updated_at"] = time.time()
