@@ -1,0 +1,116 @@
+{
+	"version": 2,
+	"starting_cash": {
+		"easy": 25000,
+		"normal": 15000,
+		"hard": 10000
+	},
+	"starting_allocation": {
+		"total_value": 50000,
+		"starter_vehicle_value": 30000,
+		"customization_credits": 5000,
+		"liquid_wallet": 15000,
+		"starter_vehicle": "tata_nano"
+	},
+	"default_difficulty": "normal",
+	"vehicle_categories": {
+		"economy": { "min_price": 25000, "max_price": 50000 },
+		"street": { "min_price": 50000, "max_price": 100000 },
+		"sports": { "min_price": 100000, "max_price": 250000 },
+		"supercar": { "min_price": 250000, "max_price": 600000 },
+		"hypercar": { "min_price": 600000, "max_price": 1500000 }
+	},
+	"vehicles": {
+		"tata_nano": { "category": "economy", "price": 25000, "unlock_type": "showroom", "starter": true },
+		"maruti_800": { "category": "economy", "price": 32000, "unlock_type": "showroom" },
+		"suzuki_spresso": { "category": "economy", "price": 42000, "unlock_type": "showroom" },
+		"nissan_micra": { "category": "economy", "price": 48000, "unlock_type": "showroom" },
+		"nissan micra": { "category": "economy", "price": 48000, "unlock_type": "showroom" },
+		"tata_tiago": { "category": "street", "price": 58000, "unlock_type": "career", "required_rep_level": 1, "required_wins": 2, "required_races": 2, "reward_track": "asphalt_8_nevada" },
+		"toyota_yaris": { "category": "street", "price": 75000, "unlock_type": "career", "required_rep_level": 2, "required_wins": 3, "required_races": 4, "reward_track": "asphalt_8_nevada" },
+		"2021_volkswagen_tharu_280_tsi": { "category": "street", "price": 88000, "unlock_type": "career", "required_rep_level": 3, "required_wins": 4, "required_races": 6 },
+		"kia_sportage_gt_line_2023": { "category": "street", "price": 96000, "unlock_type": "career", "required_rep_level": 3, "required_wins": 5, "required_races": 8 },
+		"2021_ford_bronco_2_door": { "category": "sports", "price": 115000, "unlock_type": "career", "required_rep_level": 4, "required_wins": 6, "required_races": 10 },
+		"2019_volkswagen_golf_r": { "category": "sports", "price": 135000, "unlock_type": "career", "required_rep_level": 4, "required_wins": 8, "required_races": 12 },
+		"volvo_v60_polestar_2013": { "category": "sports", "price": 165000, "unlock_type": "career", "required_rep_level": 5, "required_wins": 10, "required_races": 15 },
+		"tesla_cybertruck": { "category": "sports", "price": 195000, "unlock_type": "career", "required_rep_level": 6, "required_wins": 12, "required_races": 18 },
+		"bmw_m4_modified_widebody": { "category": "sports", "price": 225000, "unlock_type": "career", "required_rep_level": 6, "required_wins": 14, "required_races": 20 },
+		"2015_porsche_cayman_gt4": { "category": "sports", "price": 245000, "unlock_type": "career", "required_rep_level": 7, "required_wins": 16, "required_races": 22 },
+		"2005_bmw_m3_e46_gtr_nfs_most_wanted": { "category": "supercar", "price": 320000, "unlock_type": "exclusive", "required_rep_level": 8, "required_wins": 18, "unlock_source": "championship_street" },
+		"2018_audi_r8_gt4": { "category": "supercar", "price": 380000, "unlock_type": "career", "required_rep_level": 8, "required_wins": 20, "required_races": 26 },
+		"2022_mercedes_benz_amg_sl63": { "category": "supercar", "price": 460000, "unlock_type": "career", "required_rep_level": 9, "required_wins": 24, "required_races": 30 },
+		"ferrari_gtc4_lusso": { "category": "supercar", "price": 550000, "unlock_type": "career", "required_rep_level": 10, "required_wins": 28, "required_races": 34 },
+		"2012_mercedes_benz_ener_g_force_concept": { "category": "hypercar", "price": 720000, "unlock_type": "exclusive", "required_rep_level": 11, "required_wins": 30, "unlock_source": "special_event" },
+		"2021_lexus_bev_sport_concept": { "category": "hypercar", "price": 850000, "unlock_type": "exclusive", "required_rep_level": 11, "required_wins": 32, "unlock_source": "special_event" },
+		"jaguar_c_x75_concept_2013_www_vecarz_com": { "category": "hypercar", "price": 1050000, "unlock_type": "career", "required_rep_level": 12, "required_wins": 34, "required_races": 40 },
+		"bugatti_veyron_16_4_super_sport_lowpoly": { "category": "hypercar", "price": 1450000, "unlock_type": "exclusive", "required_rep_level": 14, "required_wins": 40, "unlock_source": "championship_hypercar" },
+		"_default_custom": { "category": "street", "price": 65000, "unlock_type": "career", "required_rep_level": 2, "required_wins": 3 }
+	},
+	"performance_upgrades": {
+		"engine": {
+			"prices": [5000, 12000, 25000],
+			"force_bonus": [250.0, 550.0, 950.0],
+			"speed_bonus": [6.0, 14.0, 24.0]
+		},
+		"turbo": {
+			"prices": [5000, 13000, 25000],
+			"force_bonus": [200.0, 480.0, 850.0],
+			"speed_bonus": [8.0, 18.0, 30.0]
+		},
+		"transmission": {
+			"prices": [4000, 10000, 20000],
+			"force_bonus": [150.0, 350.0, 620.0],
+			"speed_bonus": [5.0, 12.0, 20.0]
+		},
+		"suspension": {
+			"prices": [3000, 8000, 15000],
+			"handling_bonus": [0.04, 0.08, 0.14]
+		},
+		"brakes": {
+			"prices": [2000, 6000, 12000],
+			"handling_bonus": [0.03, 0.06, 0.10]
+		},
+		"tyres": {
+			"prices": [2000, 5500, 10000],
+			"handling_bonus": [0.04, 0.09, 0.15]
+		},
+		"cooling": {
+			"prices": [2500, 6500, 13000],
+			"thermal_bonus": [0.09, 0.18, 0.27]
+		},
+		"weight": {
+			"prices": [3500, 9000, 18000],
+			"reduction_pct": [0.04, 0.08, 0.13]
+		},
+		"nitro": {
+			"prices": [4000, 9500, 18000],
+			"nitro_bonus": [0.08, 0.16, 0.25]
+		}
+	},
+	"visual_customization": {
+		"spoilers": 3500,
+		"body_kits": 10000,
+		"paint": 1500,
+		"vinyls": 2500,
+		"rims": 3000,
+		"hoods": 2500,
+		"bumpers": 4000,
+		"decals": 1200
+	},
+	"repair": {
+		"enabled": true,
+		"min_cost": 250,
+		"max_cost": 5000,
+		"free_threshold": 0.01
+	},
+	"race_entries": {
+		"beginner": { "mode": "FREE", "cash": 0, "passes": {} },
+		"street": { "mode": "CASH", "cash": 1000, "passes": {} },
+		"professional": { "mode": "CASH_AND_PASS", "cash": 2500, "passes": { "universal_pass": 1 } },
+		"expert": { "mode": "CASH_AND_PASS", "cash": 5000, "passes": { "universal_pass": 1 } },
+		"elite": { "mode": "CASH_AND_PASS", "cash": 10000, "passes": { "elite_pass": 1 } },
+		"championship": { "mode": "CASH_AND_PASS", "cash": 5000, "passes": { "championship_pass": 1 } },
+		"invitational": { "mode": "PASS", "cash": 0, "passes": { "invitational_pass": 1 } },
+		"special": { "mode": "CASH_AND_PASS", "cash": 10000, "passes": { "universal_pass": 1, "elite_pass": 1 } }
+	}
+}

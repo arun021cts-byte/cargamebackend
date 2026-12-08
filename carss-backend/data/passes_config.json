@@ -1,0 +1,23 @@
+{
+	"version": 2,
+	"pass_types": {
+		"universal_pass": { "name": "Universal Race Pass", "max_balance": 20, "overflow_cash": 1500 },
+		"elite_pass": { "name": "Elite Pass", "max_balance": 10, "overflow_cash": 4000 },
+		"championship_pass": { "name": "Championship Pass", "max_balance": 5, "overflow_cash": 6000 },
+		"invitational_pass": { "name": "Invitational Pass", "max_balance": 3, "overflow_cash": 8000 }
+	},
+	"overflow_mode": "queue_and_cash",
+	"reward_sources": {
+		"first_race_victory": { "pass_id": "universal_pass", "amount": 1, "repeatable": false, "max_claims": 1, "reset": "none", "description": "First Race Victory" },
+		"win_5_races": { "pass_id": "universal_pass", "amount": 2, "repeatable": false, "max_claims": 1, "reset": "none", "description": "Win 5 Races" },
+		"win_10_races": { "pass_id": "universal_pass", "amount": 3, "repeatable": false, "max_claims": 1, "reset": "none", "description": "Win 10 Races" },
+		"daily_challenge": { "pass_id": "universal_pass", "amount": 1, "repeatable": true, "max_claims": 1, "reset": "daily", "description": "Daily Challenge" },
+		"weekly_challenge": { "pass_id": "universal_pass", "amount": 2, "repeatable": true, "max_claims": 1, "reset": "weekly", "description": "Weekly Challenge" },
+		"milestone_5_track_wins": { "pass_id": "elite_pass", "amount": 1, "repeatable": true, "max_claims": 10, "reset": "none", "description": "5 Track Wins Milestone" },
+		"win_elite_tournament": { "pass_id": "elite_pass", "amount": 2, "repeatable": true, "max_claims": 99, "reset": "none", "description": "Win Elite Tournament" },
+		"complete_championship": { "pass_id": "championship_pass", "amount": 1, "repeatable": true, "max_claims": 99, "reset": "none", "description": "Complete Championship" },
+		"win_championship": { "pass_id": "championship_pass", "amount": 2, "repeatable": true, "max_claims": 99, "reset": "none", "description": "Win Championship" },
+		"career_grand_finale": { "pass_id": "invitational_pass", "amount": 1, "repeatable": false, "max_claims": 1, "reset": "none", "description": "Career Grand Finale Completion" },
+		"special_invitation_challenge": { "pass_id": "invitational_pass", "amount": 1, "repeatable": true, "max_claims": 1, "reset": "weekly", "description": "Special Invitation Challenge" }
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"version": 1,
+	"position_rewards": {
+		"1": 10000,
+		"2": 6000,
+		"3": 3000,
+		"4": 1000
+	},
+	"bonuses": {
+		"clean_race": 1000,
+		"no_collision": 1500,
+		"personal_best": 1500,
+		"drift_challenge": 1000,
+		"police_escape": 2500,
+		"rival_defeated": 5000,
+		"all_checkpoints": 500
+	},
+	"repeat_event_multiplier": 0.75,
+	"tier_multipliers": {
+		"beginner": 1.0,
+		"street": 1.15,
+		"professional": 1.35,
+		"expert": 1.6,
+		"elite": 2.0,
+		"championship": 2.25,
+		"invitational": 2.5,
+		"special": 2.5
+	}
+}
