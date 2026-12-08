@@ -73,6 +73,7 @@ class BackendState:
         self.users_index: Dict[str, str] = _load_json(self.users_index_file, {})
         self.sessions: Dict[str, str] = {}  # auth_token -> player_id
         self.lobby: Dict[str, Dict[str, Any]] = {}  # player_id -> public lobby entry
+        self.race_rooms: Dict[str, Dict[str, Any]] = {}  # room_id -> shared multiplayer race room
         self.vehicle_validator = AuthoritativeVehicleValidator(PROJECT_ROOT)
         self.active_races: Dict[str, Dict[str, Any]] = {}  # player_id -> locked race config
         self.tamper_violations: Dict[str, List[Dict[str, Any]]] = {}  # player_id -> violation log
@@ -496,6 +497,97 @@ class BackendState:
     def lobby_state(self) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
             return 200, {"ok": True, "players": list(self.lobby.values())}
+
+    def lobby_list_races(self) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            now = time.time()
+            stale = [rid for rid, r in self.race_rooms.items() if now - float(r.get("updated_at", now)) > 3600.0]
+            for rid in stale:
+                self.race_rooms.pop(rid, None)
+            open_races = [r for r in self.race_rooms.values() if r.get("status") == "OPEN"]
+            return 200, {"ok": True, "races": open_races, "all_races": list(self.race_rooms.values())}
+
+    def lobby_create_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            # Remove any old room hosted by this player
+            old_ids = [rid for rid, r in self.race_rooms.items() if r.get("host_id") == pid]
+            for rid in old_ids:
+                self.race_rooms.pop(rid, None)
+
+            max_humans = max(2, min(4, int(payload.get("max_humans", 2))))
+            allow_ai = bool(payload.get("allow_ai", max_humans >= 3))
+            max_racers = 2 if (max_humans == 2 and not allow_ai) else 4
+            room_id = f"room_{uuid.uuid4().hex[:8]}"
+            host_entry = self._lobby_public_entry(account, True)
+            host_entry["device"] = str(payload.get("device", "PC"))
+            room = {
+                "room_id": room_id,
+                "host_id": pid,
+                "host_name": account.get("username", "Host"),
+                "host_ip": str(payload.get("host_ip", "127.0.0.1")).strip(),
+                "track_index": int(payload.get("track_index", 0)),
+                "event_index": int(payload.get("event_index", 0)),
+                "track_name": str(payload.get("track_name", "Nevada Canyon")),
+                "max_humans": max_humans,
+                "max_racers": max_racers,
+                "allow_ai": allow_ai,
+                "status": "OPEN",
+                "race_run_id": "",
+                "players": [host_entry],
+                "updated_at": time.time(),
+            }
+            self.race_rooms[room_id] = room
+            return 200, {"ok": True, "room": room}
+
+    def lobby_join_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            room_id = str(payload.get("room_id", "")).strip()
+            room = self.race_rooms.get(room_id)
+            if not room:
+                return 404, {"ok": False, "error": "Race room not found"}
+            if room.get("status") != "OPEN":
+                return 409, {"ok": False, "error": "Race already started"}
+            pid = account["player_id"]
+            players = room.get("players", [])
+            already = any(p.get("player_id") == pid for p in players)
+            if not already:
+                if len(players) >= int(room.get("max_humans", 4)):
+                    return 409, {"ok": False, "error": "Race room is full"}
+                entry = self._lobby_public_entry(account, True)
+                entry["device"] = str(payload.get("device", "PC"))
+                players.append(entry)
+                room["players"] = players
+            room["updated_at"] = time.time()
+            return 200, {"ok": True, "room": room}
+
+    def lobby_leave_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            target_id = str(payload.get("room_id", "")).strip()
+            for rid in list(self.race_rooms.keys()):
+                if target_id and rid != target_id:
+                    continue
+                room = self.race_rooms[rid]
+                if room.get("host_id") == pid and room.get("status") == "OPEN":
+                    self.race_rooms.pop(rid, None)
+                else:
+                    room["players"] = [p for p in room.get("players", []) if p.get("player_id") != pid]
+                    room["updated_at"] = time.time()
+            return 200, {"ok": True}
+
+    def lobby_start_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            room_id = str(payload.get("room_id", "")).strip()
+            room = self.race_rooms.get(room_id)
+            if not room:
+                return 404, {"ok": False, "error": "Race room not found"}
+            if room.get("host_id") != account["player_id"]:
+                return 403, {"ok": False, "error": "Only host can start race"}
+            room["status"] = "STARTED"
+            room["race_run_id"] = str(payload.get("race_run_id", f"net_{int(time.time())}"))
+            room["updated_at"] = time.time()
+            return 200, {"ok": True, "room": room}
 
     def validate_vehicle_config(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
@@ -1016,6 +1108,10 @@ def make_handler(state: BackendState):
                 st, body = state.lobby_state()
                 self._send_json(st, body)
                 return
+            if path == "/lobby/races":
+                st, body = state.lobby_list_races()
+                self._send_json(st, body)
+                return
             account = state.authenticate(self._bearer_token())
             if not account:
                 self._send_json(401, {"ok": False, "error": "Unauthorized"})
@@ -1074,6 +1170,14 @@ def make_handler(state: BackendState):
                 st, res = state.lobby_ready(account, bool(body.get("ready", False)))
             elif path == "/lobby/leave":
                 st, res = state.lobby_leave(account)
+            elif path == "/lobby/race/create":
+                st, res = state.lobby_create_race(account, body)
+            elif path == "/lobby/race/join":
+                st, res = state.lobby_join_race(account, body)
+            elif path == "/lobby/race/leave":
+                st, res = state.lobby_leave_race(account, body)
+            elif path == "/lobby/race/start":
+                st, res = state.lobby_start_race(account, body)
             elif path == "/vehicle/validate":
                 st, res = state.validate_vehicle_config(account, body)
             elif path == "/race/register":
