@@ -534,7 +534,14 @@ class BackendState:
                 "max_racers": max_racers,
                 "allow_ai": allow_ai,
                 "status": "OPEN",
+                "race_phase": "LOBBY",
                 "race_run_id": "",
+                "countdown_start_ts": 0.0,
+                "go_ts": 0.0,
+                "loaded_players": [],
+                "states": {},
+                "last_seen": {},
+                "results": [],
                 "players": [host_entry],
                 "updated_at": time.time(),
             }
@@ -586,9 +593,114 @@ class BackendState:
             if room.get("host_id") != account["player_id"]:
                 return 403, {"ok": False, "error": "Only host can start race"}
             room["status"] = "STARTED"
+            room["race_phase"] = "LOADING"
             room["race_run_id"] = str(payload.get("race_run_id", f"net_{int(time.time())}"))
+            room["loaded_players"] = []
+            room["states"] = {}
+            room["last_seen"] = {}
+            room["results"] = []
+            room["countdown_start_ts"] = 0.0
+            room["go_ts"] = 0.0
             room["updated_at"] = time.time()
             return 200, {"ok": True, "room": room}
+
+    def lobby_race_ready(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            room_id = str(payload.get("room_id", "")).strip()
+            room = self.race_rooms.get(room_id)
+            if not room:
+                return 404, {"ok": False, "error": "Race room not found"}
+            pid = account["player_id"]
+            players = room.get("players", [])
+            if not any(p.get("player_id") == pid for p in players):
+                return 403, {"ok": False, "error": "Not a member of this race room"}
+            loaded = room.setdefault("loaded_players", [])
+            if pid not in loaded:
+                loaded.append(pid)
+            now = time.time()
+            if len(loaded) >= len(players) and room.get("race_phase") in ("LOBBY", "LOADING"):
+                room["race_phase"] = "COUNTDOWN"
+                room["countdown_start_ts"] = now
+                room["go_ts"] = now + 4.0
+            room["updated_at"] = now
+            return 200, {
+                "ok": True,
+                "race_phase": room.get("race_phase", "LOADING"),
+                "loaded_count": len(loaded),
+                "total_players": len(players),
+                "countdown_start_ts": room.get("countdown_start_ts", 0.0),
+                "go_ts": room.get("go_ts", 0.0),
+                "server_ts": now,
+            }
+
+    def lobby_race_sync(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            room_id = str(payload.get("room_id", "")).strip()
+            room = self.race_rooms.get(room_id)
+            if not room:
+                return 404, {"ok": False, "error": "Race room not found"}
+            pid = account["player_id"]
+            players = room.get("players", [])
+            slot_idx = -1
+            player_name = account.get("username", "Player")
+            for idx, p in enumerate(players):
+                if p.get("player_id") == pid:
+                    slot_idx = idx
+                    player_name = p.get("username", player_name)
+                    break
+            if slot_idx < 0:
+                return 403, {"ok": False, "error": "Not a member of this race room"}
+
+            now = time.time()
+            go_ts = float(room.get("go_ts", 0.0))
+            if room.get("race_phase") == "COUNTDOWN" and go_ts > 0.0 and now >= go_ts:
+                room["race_phase"] = "RACING"
+
+            state_in = payload.get("state")
+            if isinstance(state_in, dict):
+                s_key = str(slot_idx)
+                state_copy = dict(state_in)
+                state_copy["slot"] = slot_idx
+                state_copy["player_id"] = pid
+                state_copy["name"] = player_name
+                state_copy["server_ts"] = now
+                room.setdefault("states", {})[s_key] = state_copy
+                room.setdefault("last_seen", {})[s_key] = now
+
+                # Authoritative finish validation
+                if bool(state_copy.get("finished", False)) and float(state_copy.get("progress", 0.0)) >= 0.90:
+                    results = room.setdefault("results", [])
+                    if not any(r.get("player_id") == pid for r in results):
+                        results.append({
+                            "slot": slot_idx,
+                            "player_id": pid,
+                            "name": player_name,
+                            "finish_sec": float(state_copy.get("finish_sec", max(0.0, now - go_ts))),
+                        })
+                        results.sort(key=lambda x: x["finish_sec"])
+                        if len(results) >= len(players):
+                            room["race_phase"] = "FINISHED"
+
+            disconnected = []
+            if room.get("race_phase") in ("COUNTDOWN", "RACING"):
+                last_seen = room.get("last_seen", {})
+                for idx in range(len(players)):
+                    ls = last_seen.get(str(idx))
+                    if ls is not None and (now - float(ls)) > 8.0:
+                        disconnected.append(idx)
+
+            room["updated_at"] = now
+            return 200, {
+                "ok": True,
+                "race_phase": room.get("race_phase", "LOADING"),
+                "countdown_start_ts": room.get("countdown_start_ts", 0.0),
+                "go_ts": go_ts,
+                "server_ts": now,
+                "states": room.get("states", {}),
+                "results": room.get("results", []),
+                "disconnected_slots": disconnected,
+                "players": players,
+            }
 
     def validate_vehicle_config(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
@@ -1179,6 +1291,10 @@ def make_handler(state: BackendState):
                 st, res = state.lobby_leave_race(account, body)
             elif path == "/lobby/race/start":
                 st, res = state.lobby_start_race(account, body)
+            elif path == "/lobby/race/ready":
+                st, res = state.lobby_race_ready(account, body)
+            elif path == "/lobby/race/sync":
+                st, res = state.lobby_race_sync(account, body)
             elif path == "/vehicle/validate":
                 st, res = state.validate_vehicle_config(account, body)
             elif path == "/race/register":
