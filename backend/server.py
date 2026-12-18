@@ -9,26 +9,73 @@ import argparse
 import hashlib
 import hmac
 import json
+import math
 import os
 import secrets
+import sys
 import threading
 import time
 import uuid
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
-try:
-    from backend.vehicle_validator import AuthoritativeVehicleValidator, CALC_VERSION, SPEC_VERSION
-except ImportError:
-    from vehicle_validator import AuthoritativeVehicleValidator, CALC_VERSION, SPEC_VERSION
-
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from backend.database.base import utc_now
+from backend.database.connection import DatabaseManager
+from backend.database.models.account import Account, Session as DbSession
+from backend.database.models.economy import PassInventory, PassTransaction, WalletTransaction
+from backend.database.models.lobby import Lobby, LobbyPlayer
+from backend.database.models.profile import PlayerProfile, PlayerProgression
+from backend.database.models.race import RaceResult, RaceRoom, RaceRoomPlayer
+from backend.database.repositories.account_repository import AccountRepository, hash_token
+from backend.database.repositories.garage_repository import GarageError, GarageRepository
+from backend.database.repositories.lobby_repository import LobbyError, LobbyFullError, LobbyRepository
+from backend.database.repositories.profile_repository import ProfileRepository
+from backend.database.repositories.race_repository import (
+    DuplicateMembershipError,
+    RaceRepository,
+    RaceRoomError,
+    RoomAlreadyStartedError,
+    RoomFullError,
+    RoomNotFoundError,
+    UnauthorizedHostError,
+)
+from backend.database.repositories.social_repository import SocialRepository
+from backend.vehicle_validator import AuthoritativeVehicleValidator, CALC_VERSION, SPEC_VERSION
+
+
 DATA_DIR = Path(__file__).resolve().parent / "data"
 ACCOUNTS_DIR = DATA_DIR / "accounts"
 USERS_INDEX_FILE = DATA_DIR / "users.json"
+
+DEFAULT_CUSTOMIZATION: Dict[str, Any] = {
+    "hood_style": "Stock",
+    "spoiler_style": 0,
+    "paint_finish": "Gloss",
+    "body_color": [0.867, 0.244, 0.0, 1.0],
+    "secondary_color": [0.08, 0.10, 0.14, 1.0],
+    "vinyl_style": "None",
+    "vinyl_color": [1.0, 1.0, 1.0, 1.0],
+    "custom_text": "NEVADA",
+    "decal_number": "07",
+    "text_font": "SpeedBack",
+    "wheel_design": "Stock",
+    "rim_finish": "Chrome",
+    "wheel_color": [0.84, 0.86, 0.90, 1.0],
+    "tyre_lettering": False,
+    "headlight_style": "Stock",
+    "headlight_color": [0.95, 0.97, 1.0, 1.0],
+    "drl_enabled": False,
+    "taillight_style": "Stock",
+    "underglow_enabled": True,
+    "underglow_color": [0.0, 0.94, 1.0, 1.0],
+}
 
 LOCK = threading.RLock()
 
@@ -61,20 +108,59 @@ def _verify_password(password: str, stored_hash: str, salt_hex: str) -> bool:
 
 
 class BackendState:
-    def __init__(self, data_dir: Optional[Path] = None) -> None:
+    def __init__(
+        self,
+        data_dir: Optional[Path] = None,
+        database_url: Optional[str] = None,
+        session_ttl_seconds: Optional[int] = None,
+    ) -> None:
         self.data_dir = data_dir or DATA_DIR
         self.accounts_dir = self.data_dir / "accounts"
         self.users_index_file = self.data_dir / "users.json"
-        self.accounts_dir.mkdir(parents=True, exist_ok=True)
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+
+        self.session_ttl_seconds = int(
+            session_ttl_seconds or os.environ.get("SESSION_TTL_SECONDS", "86400")
+        )
+        if database_url:
+            resolved_db_url = database_url
+        elif data_dir is not None:
+            resolved_db_url = f"sqlite:///{(self.data_dir / 'cargame.db').as_posix()}"
+        else:
+            resolved_db_url = None
+        self.db = DatabaseManager(resolved_db_url)
+        self.db.init_db()
 
         self.economy_cfg = _load_json(PROJECT_ROOT / "data" / "economy_config.json", {})
         self.passes_cfg = _load_json(PROJECT_ROOT / "data" / "passes_config.json", {})
         self.rewards_cfg = _load_json(PROJECT_ROOT / "data" / "rewards_config.json", {})
+        self.tracks_cfg: List[Dict[str, Any]] = _load_json(
+            PROJECT_ROOT / "game_assets" / "carss-assets" / "manifest" / "tracks.json", []
+        )
+        self.disconnect_timeout_sec = float(os.environ.get("RACE_DISCONNECT_TIMEOUT_SEC", "8.0"))
+        self.room_idle_cleanup_sec = float(os.environ.get("ROOM_IDLE_CLEANUP_SEC", "3600.0"))
+        self.sync_db_heartbeat_interval_sec = float(os.environ.get("SYNC_DB_HEARTBEAT_INTERVAL_SEC", "1.0"))
 
         self.users_index: Dict[str, str] = _load_json(self.users_index_file, {})
-        self.sessions: Dict[str, str] = {}  # auth_token -> player_id
-        self.lobby: Dict[str, Dict[str, Any]] = {}  # player_id -> public lobby entry
-        self.race_rooms: Dict[str, Dict[str, Any]] = {}  # room_id -> shared multiplayer race room
+        self.sessions: Dict[str, str] = {}  # legacy compatibility cache
+        self._auth_light_cache: Dict[str, Dict[str, Any]] = {}  # token_hash -> lightweight auth info
+        self._social_cache: Dict[str, Dict[str, Any]] = {}  # unmigrated social_gift state
+        self.lobby: Dict[str, Dict[str, Any]] = {}  # read-through cache of global lobby
+        self.race_rooms: Dict[str, Dict[str, Any]] = {}  # legacy cache
+        self._room_states: Dict[str, Dict[str, Any]] = {}  # Stage 3 ephemeral telemetry
+        self._room_state_meta: Dict[str, Dict[int, Dict[str, Any]]] = {}  # (room_id, slot_idx) -> last_seq/client_ts
+        self._room_results: Dict[str, List[Dict[str, Any]]] = {}  # Stage 3 race finish order
+        self._room_member_cache: Dict[str, Dict[str, Dict[str, Any]]] = {}  # room_id -> {pid: static_info}
+        self._sync_room_cache: Dict[str, Dict[str, Any]] = {}  # hot-path room cache for 60Hz sync
+        self.min_finish_sec = float(os.environ.get("RACE_MIN_FINISH_SEC", "1.0"))
+        self.max_stale_age_sec = float(os.environ.get("RACE_MAX_STALE_AGE_SEC", "10.0"))
+        self.sync_metrics: Dict[str, Any] = {
+            "total_sync_requests": 0,
+            "stale_rejected": 0,
+            "invalid_rejected": 0,
+            "db_writes": 0,
+            "last_proc_ms": 0.0,
+        }
         self.vehicle_validator = AuthoritativeVehicleValidator(PROJECT_ROOT)
         self.active_races: Dict[str, Dict[str, Any]] = {}  # player_id -> locked race config
         self.tamper_violations: Dict[str, List[Dict[str, Any]]] = {}  # player_id -> violation log
@@ -90,13 +176,313 @@ class BackendState:
         return self.accounts_dir / f"{player_id}.json"
 
     def _load_account(self, player_id: str) -> Optional[Dict[str, Any]]:
-        p = self._account_path(player_id)
-        if not p.exists():
-            return None
-        return _load_json(p, None)
+        from sqlalchemy import select
+
+        with self.db.session() as db:
+            acc = db.get(Account, player_id)
+            if acc is None:
+                return None
+
+            prof = db.get(PlayerProfile, player_id)
+            wallet = acc.wallet
+            pass_rows = db.scalars(
+                select(PassInventory).where(PassInventory.player_id == player_id)
+            ).all()
+            passes_dict = {r.pass_id: r.balance for r in pass_rows}
+
+            wtx_rows = db.scalars(
+                select(WalletTransaction)
+                .where(WalletTransaction.player_id == player_id)
+                .order_by(WalletTransaction.created_at.desc())
+                .limit(200)
+            ).all()
+            transactions = [
+                {
+                    "tx_id": r.tx_id,
+                    "timestamp": r.created_at.strftime("%Y-%m-%dT%H:%M:%S") if r.created_at else "",
+                    "type": r.tx_type,
+                    "amount": int(r.amount),
+                    "balance_after": int(r.balance_after),
+                    "reason": r.reason,
+                }
+                for r in wtx_rows
+            ]
+            seen_tx_ids = list(
+                db.scalars(
+                    select(WalletTransaction.tx_id).where(WalletTransaction.player_id == player_id)
+                ).all()
+            )
+            seen_pass_claims = list(
+                db.scalars(
+                    select(PassTransaction.claim_key).where(PassTransaction.player_id == player_id)
+                ).all()
+            )
+
+            vehs = GarageRepository(db).list_vehicles(player_id)
+            owned_cars = [v.car_id for v in vehs if v.is_owned]
+            unlocked_cars = [v.car_id for v in vehs if v.is_unlocked]
+            selected_car_id = "tata_nano"
+            car_damage: Dict[str, float] = {}
+            upgrades: Dict[str, Dict[str, Any]] = {}
+            customization: Dict[str, Any] = dict(DEFAULT_CUSTOMIZATION)
+            for v in vehs:
+                if v.is_selected:
+                    selected_car_id = v.car_id
+                    if v.customization_json:
+                        customization = dict(v.customization_json)
+                if v.damage_level > 0.0:
+                    car_damage[v.car_id] = float(v.damage_level)
+                if v.upgrades_json:
+                    upgrades[v.car_id] = dict(v.upgrades_json)
+
+            prog_rows = db.scalars(
+                select(PlayerProgression).where(PlayerProgression.player_id == player_id)
+            ).all()
+            completed_events = {r.event_id: r.completion_count for r in prog_rows}
+
+            res_rows = db.scalars(
+                select(RaceResult)
+                .where(RaceResult.player_id == player_id)
+                .order_by(RaceResult.created_at.desc())
+                .limit(25)
+            ).all()
+            race_history = [
+                {
+                    "race_run_id": r.race_run_id,
+                    "track": r.track_name,
+                    "position": int(r.position),
+                    "earned_cash": int(r.earned_cash),
+                    "timestamp": r.created_at.strftime("%Y-%m-%dT%H:%M:%S") if r.created_at else "",
+                }
+                for r in res_rows
+            ]
+
+            friend_ids = SocialRepository(db).list_friend_ids(player_id)
+            soc_cache = self._social_cache.get(player_id, {"seen_gift_ids": [], "gifts_sent": []})
+
+            return {
+                "version": 1,
+                "player_id": acc.player_id,
+                "username": acc.username,
+                "email": acc.email,
+                "avatar": acc.avatar,
+                "password_hash": acc.password_hash,
+                "password_salt": acc.password_salt,
+                "created_at": acc.created_at.strftime("%Y-%m-%dT%H:%M:%S") if acc.created_at else "",
+                "profile": {
+                    "rep_level": prof.rep_level if prof else 1,
+                    "rep_progress": prof.rep_progress if prof else 0.0,
+                    "wins": prof.wins if prof else 0,
+                    "podiums": prof.podiums if prof else 0,
+                    "races": prof.races if prof else 0,
+                    "best_time_sec": prof.best_time_sec if (prof and prof.best_time_sec is not None) else -1.0,
+                },
+                "wallet": {
+                    "cash": int(wallet.cash) if wallet else 0,
+                    "customization_credits": int(wallet.customization_credits) if wallet else 0,
+                    "premium_currency": int(wallet.premium_currency) if wallet else 0,
+                    "passes": passes_dict,
+                    "transactions": transactions,
+                    "seen_tx_ids": seen_tx_ids,
+                    "seen_pass_claims": seen_pass_claims,
+                },
+                "garage": {
+                    "owned_cars": owned_cars,
+                    "unlocked_cars": unlocked_cars,
+                    "selected_car_id": selected_car_id,
+                    "car_damage": car_damage,
+                    "upgrades": upgrades,
+                    "customization": customization,
+                },
+                "completed_events": completed_events,
+                "race_history": race_history,
+                "social": {
+                    "seen_gift_ids": list(soc_cache.get("seen_gift_ids", [])),
+                    "gifts_sent": list(soc_cache.get("gifts_sent", [])),
+                    "friends": friend_ids,
+                },
+                "pets": dict(acc.pets_json) if acc.pets_json else {"owned_pets": ["pet_rex", "pet_shadowcat"], "equipped_pet_id": "pet_rex"},
+                "settings": dict(acc.settings_json) if acc.settings_json else {"input_mode": "both", "graphics_preset": 2},
+            }
 
     def _save_account(self, account: Dict[str, Any]) -> None:
-        _save_json(self._account_path(account["player_id"]), account)
+        from sqlalchemy import select
+
+        pid = account["player_id"]
+        if "social" in account:
+            self._social_cache[pid] = {
+                "seen_gift_ids": list(account["social"].get("seen_gift_ids", [])),
+                "gifts_sent": list(account["social"].get("gifts_sent", [])),
+            }
+
+        with self.db.transaction() as db:
+            acc = db.get(Account, pid)
+            if acc is None:
+                return
+            acc.avatar = str(account.get("avatar", acc.avatar))
+            acc.settings_json = dict(account.get("settings", {}))
+            if "pets" in account:
+                acc.pets_json = dict(account.get("pets", {}))
+
+            prof_data = account.get("profile", {})
+            prof = db.get(PlayerProfile, pid)
+            if prof is not None:
+                prof.rep_level = max(1, int(prof_data.get("rep_level", prof.rep_level)))
+                prof.rep_progress = max(0.0, float(prof_data.get("rep_progress", prof.rep_progress)))
+                prof.wins = max(0, int(prof_data.get("wins", prof.wins)))
+                prof.podiums = max(0, int(prof_data.get("podiums", prof.podiums)))
+                prof.races = max(0, int(prof_data.get("races", prof.races)))
+                bt = prof_data.get("best_time_sec", -1.0)
+                prof.best_time_sec = float(bt) if bt is not None and float(bt) >= 0.0 else None
+
+            w_data = account.get("wallet", {})
+            wallet = acc.wallet
+            if wallet is not None:
+                wallet.cash = max(0, int(w_data.get("cash", wallet.cash)))
+                wallet.customization_credits = max(0, int(w_data.get("customization_credits", wallet.customization_credits)))
+                wallet.premium_currency = max(0, int(w_data.get("premium_currency", wallet.premium_currency)))
+
+            for p_id, bal in (w_data.get("passes") or {}).items():
+                pinv = db.scalar(
+                    select(PassInventory).where(PassInventory.player_id == pid, PassInventory.pass_id == p_id)
+                )
+                if pinv is None:
+                    db.add(PassInventory(id=str(uuid.uuid4()), player_id=pid, pass_id=p_id, balance=max(0, int(bal))))
+                else:
+                    pinv.balance = max(0, int(bal))
+
+            existing_txs = set(
+                db.scalars(select(WalletTransaction.tx_id).where(WalletTransaction.player_id == pid)).all()
+            )
+            for tx in w_data.get("transactions") or []:
+                tx_id = str(tx.get("tx_id", "")).strip()
+                if tx_id and tx_id not in existing_txs:
+                    existing_txs.add(tx_id)
+                    db.add(
+                        WalletTransaction(
+                            id=str(uuid.uuid4()),
+                            player_id=pid,
+                            tx_id=tx_id,
+                            tx_type=str(tx.get("type", "CREDIT")),
+                            currency="cash",
+                            amount=max(0, int(tx.get("amount", 0))),
+                            balance_after=max(0, int(tx.get("balance_after", 0))),
+                            reason=str(tx.get("reason", "")),
+                        )
+                    )
+
+            existing_claims = set(
+                db.scalars(select(PassTransaction.claim_key).where(PassTransaction.player_id == pid)).all()
+            )
+            for ck in w_data.get("seen_pass_claims") or []:
+                if ck and ck not in existing_claims:
+                    existing_claims.add(ck)
+                    db.add(
+                        PassTransaction(
+                            id=str(uuid.uuid4()),
+                            player_id=pid,
+                            pass_id="universal_pass",
+                            source_id=ck.split(":", 1)[0],
+                            claim_key=ck,
+                            delta=0,
+                            balance_after=0,
+                            overflow_cash=0,
+                        )
+                    )
+
+            g_data = account.get("garage", {})
+            owned = set(g_data.get("owned_cars") or [])
+            unlocked = set(g_data.get("unlocked_cars") or [])
+            selected = str(g_data.get("selected_car_id", "tata_nano"))
+            dmg_map = g_data.get("car_damage") or {}
+            upg_map = g_data.get("upgrades") or {}
+            cust = g_data.get("customization") or {}
+            g_repo = GarageRepository(db)
+            for cid in owned | unlocked | {selected}:
+                if not cid:
+                    continue
+                veh = g_repo.get_vehicle(pid, cid)
+                if veh is None:
+                    g_repo.grant_vehicle(
+                        pid,
+                        cid,
+                        owned=(cid in owned),
+                        unlocked=(cid in unlocked or cid in owned),
+                        selected=(cid == selected),
+                        damage_level=max(0.0, min(1.0, float(dmg_map.get(cid, 0.0)))),
+                        upgrades=upg_map.get(cid, {}) if isinstance(upg_map.get(cid), dict) else {},
+                        customization=cust if cid == selected else {},
+                    )
+                else:
+                    veh.is_owned = cid in owned
+                    veh.is_unlocked = (cid in unlocked) or (cid in owned)
+                    veh.is_selected = cid == selected
+                    veh.damage_level = max(0.0, min(1.0, float(dmg_map.get(cid, veh.damage_level))))
+                    if cid in upg_map and isinstance(upg_map[cid], dict):
+                        veh.upgrades_json = dict(upg_map[cid])
+                    if cid == selected and cust:
+                        veh.customization_json = dict(cust)
+
+            for ev_id, cnt in (account.get("completed_events") or {}).items():
+                prog = db.scalar(
+                    select(PlayerProgression).where(
+                        PlayerProgression.player_id == pid, PlayerProgression.event_id == str(ev_id)
+                    )
+                )
+                if prog is None:
+                    db.add(
+                        PlayerProgression(
+                            id=str(uuid.uuid4()),
+                            player_id=pid,
+                            event_id=str(ev_id),
+                            completion_count=int(cnt),
+                        )
+                    )
+                else:
+                    prog.completion_count = int(cnt)
+
+            existing_runs = set(
+                db.scalars(select(RaceResult.race_run_id).where(RaceResult.player_id == pid)).all()
+            )
+            for rh in account.get("race_history") or []:
+                run_id = str(rh.get("race_run_id", "")).strip()
+                if not run_id:
+                    continue
+                earned = max(0, int(rh.get("earned_cash", 0)))
+                pos_val = max(1, min(4, int(rh.get("position", 4))))
+                if run_id not in existing_runs:
+                    existing_runs.add(run_id)
+                    db.add(
+                        RaceResult(
+                            id=str(uuid.uuid4()),
+                            race_run_id=run_id,
+                            room_id=None,
+                            player_id=pid,
+                            slot_idx=None,
+                            track_name=str(rh.get("track", "")),
+                            tier_id="beginner",
+                            position=pos_val,
+                            finish_sec=0.0,
+                            earned_cash=earned,
+                            bonuses_json={},
+                            reward_claimed=True,
+                        )
+                    )
+                else:
+                    existing_row = db.scalar(
+                        select(RaceResult).where(
+                            RaceResult.race_run_id == run_id,
+                            RaceResult.player_id == pid,
+                        )
+                    )
+                    if existing_row is not None and not existing_row.reward_claimed:
+                        existing_row.earned_cash = earned
+                        existing_row.reward_claimed = True
+
+            soc_repo = SocialRepository(db)
+            for fid in (account.get("social") or {}).get("friends") or []:
+                if fid and fid != pid and db.get(Account, fid) is not None:
+                    soc_repo.add_friendship(pid, fid)
 
     def _public_account_view(self, account: Dict[str, Any]) -> Dict[str, Any]:
         """Private view for the owning authenticated player only (strips password hash/salt)."""
@@ -139,98 +525,76 @@ class BackendState:
             "ready": bool(ready),
         }
 
-    def register(self, username: str, password: str, avatar: str = "racer_1") -> Tuple[int, Dict[str, Any]]:
+    def register(
+        self,
+        username: str,
+        password: str,
+        avatar: str = "racer_1",
+        email: Optional[str] = None,
+    ) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            uname = username.strip()
-            if len(uname) < 2 or len(password) < 3:
-                return 400, {"ok": False, "error": "Username (>=2) and password (>=3) required"}
-            key = uname.lower()
-            if key in self.users_index:
-                return 409, {"ok": False, "error": "Username already exists"}
+            uname = (username or "").strip()
+            pw = password or ""
+            if len(uname) < 2 or len(uname) > 32 or len(pw) < 3 or len(pw) > 128:
+                return 400, {"ok": False, "error": "Username (2-32) and password (3-128) required"}
 
+            norm_email = email.strip().lower() if isinstance(email, str) and email.strip() else None
             player_id = f"plr_{secrets.token_hex(6)}"
-            pw_hash, salt_hex = _hash_password(password)
+            pw_hash, salt_hex = _hash_password(pw)
             alloc = self.economy_cfg.get("starting_allocation", {})
             start_cash = int(alloc.get("liquid_wallet", self.economy_cfg.get("starting_cash", {}).get("normal", 15000)))
             cust_credits = int(alloc.get("customization_credits", 5000))
+            clean_avatar = (avatar or "racer_1").strip()[:64] or "racer_1"
 
-            account = {
-                "version": 1,
-                "player_id": player_id,
-                "username": uname,
-                "avatar": avatar,
-                "password_hash": pw_hash,
-                "password_salt": salt_hex,
-                "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                "profile": {
-                    "rep_level": 1,
-                    "rep_progress": 0.0,
-                    "wins": 0,
-                    "podiums": 0,
-                    "races": 0,
-                    "best_time_sec": -1.0,
-                },
-                "wallet": {
-                    "cash": start_cash,
-                    "customization_credits": cust_credits,
-                    "premium_currency": 0,
-                    "passes": {
+            with self.db.transaction() as db:
+                acc_repo = AccountRepository(db)
+                if acc_repo.get_by_username(uname) is not None:
+                    return 409, {"ok": False, "error": "Username already exists"}
+                if norm_email is not None and acc_repo.get_by_email(norm_email) is not None:
+                    return 409, {"ok": False, "error": "Email already exists"}
+
+                acc_repo.create_account(
+                    player_id=player_id,
+                    username=uname,
+                    email=norm_email,
+                    password_hash=pw_hash,
+                    password_salt=salt_hex,
+                    avatar=clean_avatar,
+                    starting_cash=start_cash,
+                    customization_credits=cust_credits,
+                    premium_currency=0,
+                    passes={
                         "universal_pass": 0,
                         "elite_pass": 0,
                         "championship_pass": 0,
                         "invitational_pass": 0,
                     },
-                    "transactions": [
-                        {
-                            "tx_id": f"init_{player_id}",
-                            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                            "type": "CREDIT",
-                            "amount": start_cash,
-                            "balance_after": start_cash,
-                            "reason": "Starting Cash (NORMAL)",
-                        }
-                    ],
-                    "seen_tx_ids": [f"init_{player_id}"],
-                },
-                "garage": {
-                    "owned_cars": ["tata_nano"],
-                    "unlocked_cars": ["tata_nano"],
-                    "selected_car_id": "tata_nano",
-                    "car_damage": {},
-                    "upgrades": {},
-                    "customization": {
-                        "hood_style": "Stock",
-                        "spoiler_style": 0,
-                        "paint_finish": "Gloss",
-                        "body_color": [0.867, 0.244, 0.0, 1.0],
-                        "secondary_color": [0.08, 0.10, 0.14, 1.0],
-                        "vinyl_style": "None",
-                        "vinyl_color": [1.0, 1.0, 1.0, 1.0],
-                        "custom_text": "NEVADA",
-                        "decal_number": "07",
-                        "text_font": "SpeedBack",
-                        "wheel_design": "Stock",
-                        "rim_finish": "Chrome",
-                        "wheel_color": [0.84, 0.86, 0.90, 1.0],
-                        "tyre_lettering": False,
-                        "headlight_style": "Stock",
-                        "headlight_color": [0.95, 0.97, 1.0, 1.0],
-                        "drl_enabled": False,
-                        "taillight_style": "Stock",
-                        "underglow_enabled": True,
-                        "underglow_color": [0.0, 0.94, 1.0, 1.0],
-                    },
-                },
-                "race_history": [],
-                "settings": {"input_mode": "both", "graphics_preset": 2},
-            }
+                    settings={"input_mode": "both", "graphics_preset": 2},
+                    pets={"owned_pets": ["pet_rex", "pet_shadowcat"], "equipped_pet_id": "pet_rex"},
+                )
+                db.add(
+                    WalletTransaction(
+                        id=str(uuid.uuid4()),
+                        player_id=player_id,
+                        tx_id=f"init_{player_id}",
+                        tx_type="CREDIT",
+                        currency="cash",
+                        amount=start_cash,
+                        balance_after=start_cash,
+                        reason="Starting Cash (NORMAL)",
+                    )
+                )
+                GarageRepository(db).grant_vehicle(
+                    player_id,
+                    "tata_nano",
+                    owned=True,
+                    unlocked=True,
+                    selected=True,
+                    customization=dict(DEFAULT_CUSTOMIZATION),
+                )
+                token = acc_repo.create_session(player_id, ttl_seconds=self.session_ttl_seconds)
 
-            self.users_index[key] = player_id
-            _save_json(self.users_index_file, self.users_index)
-            self._save_account(account)
-
-            token = secrets.token_urlsafe(32)
-            self.sessions[token] = player_id
+            account = self._load_account(player_id)
             return 200, {
                 "ok": True,
                 "player_id": player_id,
@@ -240,15 +604,22 @@ class BackendState:
 
     def login(self, username: str, password: str) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            key = username.strip().lower()
-            player_id = self.users_index.get(key)
-            if not player_id:
+            uname = (username or "").strip()
+            pw = password or ""
+            if not uname or not pw:
                 return 401, {"ok": False, "error": "Invalid username or password"}
+
+            with self.db.transaction() as db:
+                acc_repo = AccountRepository(db)
+                acc = acc_repo.get_by_username(uname)
+                if not acc or not acc.is_active or not _verify_password(pw, acc.password_hash, acc.password_salt):
+                    return 401, {"ok": False, "error": "Invalid username or password"}
+                player_id = acc.player_id
+                token = acc_repo.create_session(player_id, ttl_seconds=self.session_ttl_seconds)
+
             account = self._load_account(player_id)
-            if not account or not _verify_password(password, account["password_hash"], account["password_salt"]):
+            if not account:
                 return 401, {"ok": False, "error": "Invalid username or password"}
-            token = secrets.token_urlsafe(32)
-            self.sessions[token] = player_id
             return 200, {
                 "ok": True,
                 "player_id": player_id,
@@ -256,52 +627,203 @@ class BackendState:
                 "account": self._public_account_view(account),
             }
 
+    def authenticate_light(self, token: Optional[str]) -> Optional[Dict[str, Any]]:
+        """Lightweight bearer-token validation for high-frequency sync (avoids full account load)."""
+        if not token:
+            return None
+        th = hash_token(token)
+        now = time.time()
+        with LOCK:
+            cached = self._auth_light_cache.get(th)
+            if cached is not None:
+                if now < cached["expires_at_ts"] and (now - cached["cached_at"]) < 5.0:
+                    return {"player_id": cached["player_id"], "username": cached["username"]}
+                self._auth_light_cache.pop(th, None)
+
+            with self.db.session() as db:
+                acc = AccountRepository(db).get_account_by_token(token)
+                if acc is None or not acc.is_active:
+                    return None
+                from sqlalchemy import select
+                sess = db.scalar(select(DbSession).where(DbSession.token_hash == th))
+                exp_ts = sess.expires_at.timestamp() if (sess and sess.expires_at) else (now + 60.0)
+                info = {"player_id": acc.player_id, "username": acc.username}
+                self._auth_light_cache[th] = {
+                    "player_id": acc.player_id,
+                    "username": acc.username,
+                    "expires_at_ts": exp_ts,
+                    "cached_at": now,
+                }
+                return info
+
     def authenticate(self, token: Optional[str]) -> Optional[Dict[str, Any]]:
         if not token:
             return None
         with LOCK:
-            player_id = self.sessions.get(token)
-            if not player_id:
-                return None
-            return self._load_account(player_id)
+            with self.db.session() as db:
+                acc = AccountRepository(db).get_account_by_token(token)
+                if acc is None or not acc.is_active:
+                    return None
+                pid = acc.player_id
+            return self._load_account(pid)
 
     def logout(self, token: str) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            player_id = self.sessions.pop(token, None)
-            if player_id and player_id in self.lobby:
-                # Only remove from lobby if no other active token exists for this player_id
-                if player_id not in self.sessions.values():
-                    self.lobby.pop(player_id, None)
+            from sqlalchemy import select
+
+            player_id: Optional[str] = None
+            has_other_active = False
+            if token:
+                th = hash_token(token)
+                self._auth_light_cache.pop(th, None)
+                now = utc_now()
+                with self.db.transaction() as db:
+                    sess = db.scalar(select(DbSession).where(DbSession.token_hash == th))
+                    if sess is not None:
+                        player_id = sess.player_id
+                        if sess.revoked_at is None:
+                            sess.revoked_at = now
+                            db.flush()
+                        others = db.scalars(
+                            select(DbSession).where(
+                                DbSession.player_id == player_id,
+                                DbSession.revoked_at.is_(None),
+                            )
+                        ).all()
+                        for o in others:
+                            exp = o.expires_at if o.expires_at.tzinfo else o.expires_at.replace(tzinfo=timezone.utc)
+                            if exp > now:
+                                has_other_active = True
+                                break
+
+            if player_id and not has_other_active:
+                with self.db.transaction() as db:
+                    LobbyRepository(db).leave_lobby("global", player_id)
+                self.lobby.pop(player_id, None)
             return 200, {"ok": True}
+
+    def get_profile(self, account: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            fresh = self._load_account(account["player_id"])
+            if not fresh:
+                return 404, {"ok": False, "error": "Account not found"}
+            return 200, {
+                "ok": True,
+                "player_id": fresh["player_id"],
+                "username": fresh["username"],
+                "avatar": fresh.get("avatar", "racer_1"),
+                "profile": fresh.get("profile", {}),
+                "settings": fresh.get("settings", {}),
+            }
+
+    def update_profile(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            with self.db.transaction() as db:
+                acc = db.get(Account, pid)
+                if acc is None:
+                    return 404, {"ok": False, "error": "Account not found"}
+                if "avatar" in payload and isinstance(payload["avatar"], str):
+                    av = payload["avatar"].strip()[:64]
+                    if not av:
+                        return 400, {"ok": False, "error": "Avatar cannot be empty"}
+                    acc.avatar = av
+                if "settings" in payload and isinstance(payload["settings"], dict):
+                    merged = dict(acc.settings_json or {})
+                    for k in ("input_mode", "graphics_preset"):
+                        if k in payload["settings"]:
+                            merged[k] = payload["settings"][k]
+                    acc.settings_json = merged
+
+            fresh = self._load_account(pid)
+            if pid in self.lobby and fresh is not None:
+                self.lobby[pid] = self._lobby_public_entry(fresh, self.lobby[pid]["ready"])
+            return 200, {
+                "ok": True,
+                "avatar": fresh.get("avatar", "racer_1"),
+                "profile": fresh.get("profile", {}),
+                "settings": fresh.get("settings", {}),
+                "account": self._public_account_view(fresh),
+            }
 
     def select_car(self, account: Dict[str, Any], car_id: str) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            if account["player_id"] in self.active_races:
+            pid = account["player_id"]
+            if pid in self.active_races:
                 return 409, {"ok": False, "error": "Vehicle selection locked during active race"}
             ok, cid, _ = self.vehicle_validator.validate_vehicle_id(car_id)
             if not ok:
                 return 400, {"ok": False, "error": f"Unknown vehicle '{car_id}'"}
-            garage = account["garage"]
-            if cid not in garage.get("owned_cars", []):
+            try:
+                with self.db.transaction() as db:
+                    GarageRepository(db).select_vehicle(pid, cid)
+            except GarageError:
                 return 403, {"ok": False, "error": f"Vehicle '{cid}' not owned"}
-            garage["selected_car_id"] = cid
-            self._save_account(account)
-            if account["player_id"] in self.lobby:
-                self.lobby[account["player_id"]] = self._lobby_public_entry(account, self.lobby[account["player_id"]]["ready"])
-            return 200, {"ok": True, "selected_car_id": cid, "account": self._public_account_view(account)}
+
+            fresh = self._load_account(pid)
+            account["garage"] = fresh["garage"]
+            if pid in self.lobby:
+                self.lobby[pid] = self._lobby_public_entry(fresh, self.lobby[pid]["ready"])
+            return 200, {"ok": True, "selected_car_id": cid, "account": self._public_account_view(fresh)}
 
     def customize_car(self, account: Dict[str, Any], customization: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            if account["player_id"] in self.active_races:
+            pid = account["player_id"]
+            if pid in self.active_races:
                 return 409, {"ok": False, "error": "Vehicle customization locked during active race"}
-            garage = account["garage"]
-            cur = garage.setdefault("customization", {})
-            for k, v in customization.items():
-                cur[k] = v
-            self._save_account(account)
-            if account["player_id"] in self.lobby:
-                self.lobby[account["player_id"]] = self._lobby_public_entry(account, self.lobby[account["player_id"]]["ready"])
-            return 200, {"ok": True, "customization": cur, "account": self._public_account_view(account)}
+            if not isinstance(customization, dict):
+                return 400, {"ok": False, "error": "Invalid customization payload"}
+            try:
+                with self.db.transaction() as db:
+                    g_repo = GarageRepository(db)
+                    sel = g_repo.get_selected_vehicle(pid)
+                    target_cid = sel.car_id if sel is not None else str(account.get("garage", {}).get("selected_car_id", "tata_nano"))
+                    g_repo.update_customization(pid, target_cid, customization)
+            except GarageError as exc:
+                return 403, {"ok": False, "error": str(exc)}
+
+            fresh = self._load_account(pid)
+            account["garage"] = fresh["garage"]
+            if pid in self.lobby:
+                self.lobby[pid] = self._lobby_public_entry(fresh, self.lobby[pid]["ready"])
+            return 200, {"ok": True, "customization": fresh["garage"]["customization"], "account": self._public_account_view(fresh)}
+
+    def get_garage(self, account: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            with self.db.session() as db:
+                if db.get(Account, pid) is None:
+                    return 404, {"ok": False, "error": "Account not found"}
+                garage = GarageRepository(db).load_garage(pid, DEFAULT_CUSTOMIZATION)
+            return 200, {"ok": True, "garage": garage}
+
+    def get_tracks(self, account: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            with self.db.session() as db:
+                if db.get(Account, pid) is None:
+                    return 404, {"ok": False, "error": "Account not found"}
+                tracks = GarageRepository(db).load_track_ownership(pid)
+            return 200, {"ok": True, **tracks}
+
+    def get_progression(self, account: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            with self.db.session() as db:
+                prof_repo = ProfileRepository(db)
+                prof = prof_repo.get_profile(pid)
+                if prof is None:
+                    return 404, {"ok": False, "error": "Profile not found"}
+                completed = prof_repo.get_completed_events_map(pid)
+                profile_dict = {
+                    "rep_level": prof.rep_level,
+                    "rep_progress": prof.rep_progress,
+                    "wins": prof.wins,
+                    "podiums": prof.podiums,
+                    "races": prof.races,
+                    "best_time_sec": prof.best_time_sec if prof.best_time_sec is not None else -1.0,
+                }
+            return 200, {"ok": True, "profile": profile_dict, "completed_events": completed}
 
     def _debit_cash(self, account: Dict[str, Any], amount: int, reason: str, tx_id: str) -> Optional[str]:
         wallet = account["wallet"]
@@ -401,8 +923,10 @@ class BackendState:
 
     def repair_car(self, account: Dict[str, Any], car_id: str) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            cid = car_id.lower().strip()
+            cid = self.vehicle_validator.normalize_vehicle_id(car_id)
             garage = account["garage"]
+            if cid not in garage.get("owned_cars", []):
+                return 403, {"ok": False, "error": "Vehicle not owned"}
             dmg = float(garage.get("car_damage", {}).get(cid, 0.0))
             rep_cfg = self.economy_cfg.get("repair", {})
             if dmg <= float(rep_cfg.get("free_threshold", 0.01)):
@@ -444,7 +968,10 @@ class BackendState:
             run_id = str(payload.get("race_run_id", ""))
             if not run_id:
                 return 400, {"ok": False, "error": "Missing race_run_id"}
-            pos = max(1, int(payload.get("position", 4)))
+            try:
+                pos = max(1, int(payload.get("position", 4)))
+            except (TypeError, ValueError):
+                return 400, {"ok": False, "error": "Invalid position"}
             tier = str(payload.get("tier_id", "beginner")).lower()
             event_id = str(payload.get("event_id", "")).strip()
             completed_map = account.setdefault("completed_events", {})
@@ -480,230 +1007,809 @@ class BackendState:
             self._save_account(account)
             return 200, {"ok": True, "earned_cash": total, "account": self._public_account_view(account)}
 
-    def lobby_join(self, account: Dict[str, Any], ready: bool = False) -> Tuple[int, Dict[str, Any]]:
-        with LOCK:
-            self.lobby[account["player_id"]] = self._lobby_public_entry(account, ready)
-            return 200, {"ok": True, "players": list(self.lobby.values())}
+    def _serialize_lobby_players(self, db: Any, lobby_id: str) -> List[Dict[str, Any]]:
+        lrepo = LobbyRepository(db)
+        rows = lrepo.list_players(lobby_id)
+        out: List[Dict[str, Any]] = []
+        for lp in rows:
+            acc = db.get(Account, lp.player_id)
+            out.append({
+                "player_id": lp.player_id,
+                "username": acc.username if acc else lp.player_id,
+                "avatar": acc.avatar if acc else "default",
+                "selected_car_id": lp.selected_car_id,
+                "vehicle_class": lp.vehicle_class,
+                "spec_version": SPEC_VERSION,
+                "calc_version": CALC_VERSION,
+                "config_fingerprint": lp.config_fingerprint,
+                "public_appearance": lp.public_appearance_json or {},
+                "ready": bool(lp.ready),
+            })
+        return out
 
-    def lobby_ready(self, account: Dict[str, Any], ready: bool) -> Tuple[int, Dict[str, Any]]:
-        with LOCK:
-            self.lobby[account["player_id"]] = self._lobby_public_entry(account, ready)
-            return 200, {"ok": True, "players": list(self.lobby.values())}
+    def _resolve_and_validate_track(
+        self, db: Any, player_id: str, payload: Dict[str, Any]
+    ) -> Tuple[bool, str, int, str, str]:
+        """Validate track_id / track_index against tracks.json and PlayerTrack entitlement."""
+        tracks = self.tracks_cfg or []
+        raw_tid = str(payload.get("track_id", "")).strip()
+        raw_idx = payload.get("track_index")
+        raw_name = str(payload.get("track_name", "")).strip()
 
-    def lobby_leave(self, account: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
-        with LOCK:
-            self.lobby.pop(account["player_id"], None)
-            return 200, {"ok": True, "players": list(self.lobby.values())}
+        chosen_tid = raw_tid or "asphalt_8_nevada"
+        try:
+            chosen_idx = int(raw_idx) if raw_idx is not None else 0
+        except (TypeError, ValueError):
+            return False, "Invalid track_index", 0, "", ""
+        chosen_name = raw_name or "Nevada Canyon"
 
-    def lobby_state(self) -> Tuple[int, Dict[str, Any]]:
+        if tracks:
+            if raw_tid:
+                matched = [(i, t) for i, t in enumerate(tracks) if str(t.get("id", "")) == raw_tid]
+                if not matched:
+                    return False, f"Unknown track_id '{raw_tid}'", 0, "", ""
+                chosen_idx, t_obj = matched[0]
+                if not bool(t_obj.get("enabled", True)) or not bool(t_obj.get("playable", True)):
+                    return False, f"Track '{raw_tid}' is disabled", 0, "", ""
+                chosen_tid = str(t_obj["id"])
+                chosen_name = str(t_obj.get("name", chosen_name))
+            elif raw_idx is not None:
+                if chosen_idx < 0 or chosen_idx >= len(tracks):
+                    return False, f"Unknown track_index {chosen_idx}", 0, "", ""
+                t_obj = tracks[chosen_idx]
+                if not bool(t_obj.get("enabled", True)) or not bool(t_obj.get("playable", True)):
+                    return False, f"Track '{t_obj.get('id')}' is disabled", 0, "", ""
+                chosen_tid = str(t_obj["id"])
+                chosen_name = raw_name or str(t_obj.get("name", chosen_name))
+
+        # Check track entitlement if explicit PlayerTrack record exists and denies access
+        trk = GarageRepository(db).get_track(player_id, chosen_tid)
+        if trk is not None and not trk.is_entitled:
+            return False, f"Track '{chosen_tid}' is not unlocked for player", 0, "", ""
+
+        return True, chosen_tid, chosen_idx, chosen_name, ""
+
+    def _serialize_room(self, db: Any, room: RaceRoom, include_host_ip: bool = True) -> Dict[str, Any]:
+        rrepo = RaceRepository(db)
+        members = rrepo.list_room_players(room.room_id)
+        host_acc = db.get(Account, room.host_id)
+        players_out: List[Dict[str, Any]] = []
+        loaded_players: List[str] = []
+
+        room_cache = self._room_member_cache.setdefault(room.room_id, {})
+        for m in members:
+            cached = room_cache.get(m.player_id)
+            if cached is None or cached.get("selected_car_id") != m.selected_car_id:
+                acc = db.get(Account, m.player_id)
+                veh = GarageRepository(db).get_vehicle(m.player_id, m.selected_car_id)
+                cust = (veh.customization_json if veh else {}) or {}
+                owned_upgs = (veh.upgrades_json if veh else {}) or {}
+                _, clean_upgs, _ = self.vehicle_validator.validate_upgrades(
+                    m.selected_car_id, owned_upgs, owned_upgs, require_ownership=True
+                )
+                auth_stats = self.vehicle_validator.calculate_authoritative_stats(m.selected_car_id, clean_upgs, {})
+                cached = {
+                    "username": acc.username if acc else m.player_id,
+                    "avatar": acc.avatar if acc else "default",
+                    "selected_car_id": m.selected_car_id,
+                    "vehicle_class": auth_stats.get("vehicle_class", "Economy"),
+                    "public_appearance": {
+                        "body_color": cust.get("body_color"),
+                        "rim_finish": cust.get("rim_finish", "Chrome"),
+                        "spoiler_style": cust.get("spoiler_style", 0),
+                        "vinyl_style": cust.get("vinyl_style", "None"),
+                    },
+                }
+                room_cache[m.player_id] = cached
+            if m.is_loaded:
+                loaded_players.append(m.player_id)
+            players_out.append({
+                "slot_idx": m.slot_idx,
+                "player_id": m.player_id,
+                "username": cached["username"],
+                "avatar": cached["avatar"],
+                "selected_car_id": m.selected_car_id,
+                "vehicle_class": cached["vehicle_class"],
+                "spec_version": SPEC_VERSION,
+                "calc_version": CALC_VERSION,
+                "config_fingerprint": m.config_fingerprint,
+                "public_appearance": cached["public_appearance"],
+                "ready": bool(m.is_ready),
+                "is_loaded": bool(m.is_loaded),
+                "device": m.device,
+                "network_role": m.network_role,
+                "connection_status": m.connection_status,
+            })
+
+        cd_ts = room.countdown_start_at.timestamp() if room.countdown_start_at else 0.0
+        go_ts = room.go_at.timestamp() if room.go_at else 0.0
+        upd_ts = room.updated_at.timestamp() if room.updated_at else time.time()
+        results = self._room_results.get(room.room_id)
+        if results is None and room.race_run_id:
+            from sqlalchemy import select
+            db_res = db.scalars(
+                select(RaceResult)
+                .where(RaceResult.race_run_id == room.race_run_id)
+                .order_by(RaceResult.position.asc(), RaceResult.finish_sec.asc())
+            ).all()
+            results = [
+                {
+                    "slot": r.slot_idx,
+                    "player_id": r.player_id,
+                    "name": (db.get(Account, r.player_id).username if db.get(Account, r.player_id) else r.player_id),
+                    "finish_sec": float(r.finish_sec),
+                }
+                for r in db_res
+            ]
+
+        return {
+            "room_id": room.room_id,
+            "lobby_id": room.lobby_id,
+            "host_id": room.host_id,
+            "host_name": host_acc.username if host_acc else "Host",
+            "host_ip": (room.host_ip or "127.0.0.1") if include_host_ip else "",
+            "track_id": room.track_id,
+            "track_index": room.track_index,
+            "event_index": room.event_index,
+            "track_name": room.track_name,
+            "tier_id": room.tier_id,
+            "max_humans": room.max_humans,
+            "max_racers": room.max_racers,
+            "allow_ai": bool(room.allow_ai),
+            "status": room.status,
+            "race_phase": room.race_phase,
+            "race_run_id": room.race_run_id or "",
+            "countdown_start_ts": cd_ts,
+            "go_ts": go_ts,
+            "loaded_players": loaded_players,
+            "states": self._room_states.get(room.room_id, {}),
+            "last_seen": {str(m.slot_idx): m.last_seen_at.timestamp() for m in members if m.last_seen_at},
+            "results": results or [],
+            "players": players_out,
+            "updated_at": upd_ts,
+        }
+
+    def lobby_create(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            return 200, {"ok": True, "players": list(self.lobby.values())}
+            pid = account["player_id"]
+            name = str(payload.get("name", "Race Lobby")).strip()[:64] or "Race Lobby"
+            try:
+                max_players = max(2, min(4, int(payload.get("max_players", 4))))
+            except (TypeError, ValueError):
+                return 400, {"ok": False, "error": "Invalid max_players"}
+            entry = self._lobby_public_entry(account, bool(payload.get("ready", False)))
+            with self.db.transaction() as db:
+                lrepo = LobbyRepository(db)
+                lobby = lrepo.create_lobby(name=name, max_players=max_players)
+                lrepo.join_lobby(
+                    lobby.lobby_id,
+                    pid,
+                    ready=entry["ready"],
+                    selected_car_id=entry["selected_car_id"],
+                    vehicle_class=entry["vehicle_class"],
+                    config_fingerprint=entry["config_fingerprint"],
+                    public_appearance=entry["public_appearance"],
+                )
+                players = self._serialize_lobby_players(db, lobby.lobby_id)
+                lobby_dict = {
+                    "lobby_id": lobby.lobby_id,
+                    "name": lobby.name,
+                    "max_players": lobby.max_players,
+                    "status": lobby.status,
+                    "players": players,
+                }
+            return 200, {"ok": True, "lobby": lobby_dict}
+
+    def lobby_list(self) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            with self.db.session() as db:
+                lrepo = LobbyRepository(db)
+                lobbies = []
+                for lob in lrepo.list_lobbies(status="OPEN"):
+                    players = self._serialize_lobby_players(db, lob.lobby_id)
+                    lobbies.append({
+                        "lobby_id": lob.lobby_id,
+                        "name": lob.name,
+                        "max_players": lob.max_players,
+                        "status": lob.status,
+                        "player_count": len(players),
+                        "players": players,
+                    })
+            return 200, {"ok": True, "lobbies": lobbies}
+
+    def lobby_details(self, lobby_id: str) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            lid = lobby_id.strip() or "global"
+            with self.db.session() as db:
+                lrepo = LobbyRepository(db)
+                lob = lrepo.get_lobby(lid)
+                if lob is None:
+                    return 404, {"ok": False, "error": "Lobby not found"}
+                players = self._serialize_lobby_players(db, lid)
+                room = RaceRepository(db).get_room_by_lobby(lid)
+                room_dict = self._serialize_room(db, room, include_host_ip=False) if room else None
+                return 200, {
+                    "ok": True,
+                    "lobby": {
+                        "lobby_id": lob.lobby_id,
+                        "name": lob.name,
+                        "max_players": lob.max_players,
+                        "status": lob.status,
+                        "players": players,
+                        "race_room": room_dict,
+                    },
+                }
+
+    def lobby_join(self, account: Dict[str, Any], ready: bool = False, lobby_id: str = "global") -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            lid = (lobby_id or "global").strip()
+            entry = self._lobby_public_entry(account, ready)
+            try:
+                with self.db.transaction() as db:
+                    lrepo = LobbyRepository(db)
+                    lrepo.join_lobby(
+                        lid,
+                        pid,
+                        ready=ready,
+                        selected_car_id=entry["selected_car_id"],
+                        vehicle_class=entry["vehicle_class"],
+                        config_fingerprint=entry["config_fingerprint"],
+                        public_appearance=entry["public_appearance"],
+                    )
+                    players = self._serialize_lobby_players(db, lid)
+            except LobbyFullError as exc:
+                return 409, {"ok": False, "error": str(exc)}
+            if lid == "global":
+                self.lobby = {p["player_id"]: p for p in players}
+            return 200, {"ok": True, "players": players}
+
+    def lobby_ready(self, account: Dict[str, Any], ready: bool, lobby_id: str = "global") -> Tuple[int, Dict[str, Any]]:
+        return self.lobby_join(account, ready=ready, lobby_id=lobby_id)
+
+    def lobby_leave(self, account: Dict[str, Any], lobby_id: str = "global") -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            pid = account["player_id"]
+            lid = (lobby_id or "global").strip()
+            with self.db.transaction() as db:
+                LobbyRepository(db).leave_lobby(lid, pid)
+                players = self._serialize_lobby_players(db, lid)
+            if lid == "global":
+                self.lobby = {p["player_id"]: p for p in players}
+            return 200, {"ok": True, "players": players}
+
+    def lobby_state(self, lobby_id: str = "global") -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            lid = (lobby_id or "global").strip()
+            with self.db.transaction() as db:
+                lrepo = LobbyRepository(db)
+                lrepo.get_or_create_lobby(lid)
+                lrepo.prune_stale_players(lid, timeout_seconds=300.0)
+                players = self._serialize_lobby_players(db, lid)
+            if lid == "global":
+                self.lobby = {p["player_id"]: p for p in players}
+            return 200, {"ok": True, "players": players}
 
     def lobby_list_races(self) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
-            now = time.time()
-            stale = [rid for rid, r in self.race_rooms.items() if now - float(r.get("updated_at", now)) > 3600.0]
-            for rid in stale:
-                self.race_rooms.pop(rid, None)
-            open_races = [r for r in self.race_rooms.values() if r.get("status") == "OPEN"]
-            return 200, {"ok": True, "races": open_races, "all_races": list(self.race_rooms.values())}
+            with self.db.transaction() as db:
+                rrepo = RaceRepository(db)
+                rrepo.cleanup_abandoned_rooms(self.room_idle_cleanup_sec)
+                all_rooms = [self._serialize_room(db, r, include_host_ip=False) for r in rrepo.list_rooms()]
+                open_races = [r for r in all_rooms if r.get("status") == "OPEN"]
+            return 200, {"ok": True, "races": open_races, "all_races": all_rooms}
 
     def lobby_create_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
             pid = account["player_id"]
-            # Remove any old room hosted by this player
-            old_ids = [rid for rid, r in self.race_rooms.items() if r.get("host_id") == pid]
-            for rid in old_ids:
-                self.race_rooms.pop(rid, None)
+            entry = self._lobby_public_entry(account, True)
+            lobby_id = str(payload.get("lobby_id", "")).strip() or None
 
-            max_humans = max(2, min(4, int(payload.get("max_humans", 2))))
-            allow_ai = bool(payload.get("allow_ai", max_humans >= 3))
-            max_racers = 2 if (max_humans == 2 and not allow_ai) else 4
-            room_id = f"room_{uuid.uuid4().hex[:8]}"
-            host_entry = self._lobby_public_entry(account, True)
-            host_entry["device"] = str(payload.get("device", "PC"))
-            host_entry["network_role"] = "HOST"
-            host_entry["connection_status"] = "CONNECTED"
-            room = {
-                "room_id": room_id,
-                "host_id": pid,
-                "host_name": account.get("username", "Host"),
-                "host_ip": str(payload.get("host_ip", "127.0.0.1")).strip(),
-                "track_index": int(payload.get("track_index", 0)),
-                "event_index": int(payload.get("event_index", 0)),
-                "track_name": str(payload.get("track_name", "Nevada Canyon")),
-                "max_humans": max_humans,
-                "max_racers": max_racers,
-                "allow_ai": allow_ai,
-                "status": "OPEN",
-                "race_phase": "LOBBY",
-                "race_run_id": "",
-                "countdown_start_ts": 0.0,
-                "go_ts": 0.0,
-                "loaded_players": [],
-                "states": {},
-                "last_seen": {},
-                "results": [],
-                "players": [host_entry],
-                "updated_at": time.time(),
-            }
-            self.race_rooms[room_id] = room
-            return 200, {"ok": True, "room": room}
+            ok_car, cid, _ = self.vehicle_validator.validate_vehicle_id(entry["selected_car_id"])
+            if not ok_car:
+                return 400, {"ok": False, "error": f"Invalid vehicle '{entry['selected_car_id']}'"}
+
+            with self.db.transaction() as db:
+                g_veh = GarageRepository(db).get_vehicle(pid, cid)
+                if g_veh is None or not g_veh.is_owned:
+                    return 403, {"ok": False, "error": f"Vehicle '{cid}' is not owned"}
+
+                ok_trk, track_id, track_idx, track_name, trk_err = self._resolve_and_validate_track(db, pid, payload)
+                if not ok_trk:
+                    code = 403 if "not unlocked" in track_id.lower() else 400
+                    return code, {"ok": False, "error": track_id}
+
+                rrepo = RaceRepository(db)
+                # Ensure lobby exists if non-global lobby_id was provided
+                if lobby_id:
+                    LobbyRepository(db).get_or_create_lobby(lobby_id, max_players=4)
+
+                # Clean up any prior OPEN room hosted by this player when creating a standalone room
+                if not lobby_id:
+                    for old in rrepo.list_rooms(status="OPEN"):
+                        if old.host_id == pid:
+                            rrepo.leave_room(old.room_id, pid)
+                            self._sync_room_cache.pop(old.room_id, None)
+                            self._room_member_cache.pop(old.room_id, None)
+
+                try:
+                    max_humans = max(2, min(4, int(payload.get("max_humans", 2))))
+                    event_index = int(payload.get("event_index", 0))
+                except (TypeError, ValueError):
+                    return 400, {"ok": False, "error": "Invalid max_humans or event_index"}
+                allow_ai = bool(payload.get("allow_ai", max_humans >= 3))
+                room = rrepo.create_room(
+                    host_id=pid,
+                    lobby_id=lobby_id,
+                    host_ip=str(payload.get("host_ip", "127.0.0.1")).strip(),
+                    track_id=track_id,
+                    track_index=track_idx,
+                    event_index=event_index,
+                    track_name=track_name,
+                    tier_id=str(payload.get("tier_id", "beginner")).strip().lower(),
+                    max_humans=max_humans,
+                    allow_ai=allow_ai,
+                    device=str(payload.get("device", "PC")),
+                    selected_car_id=cid,
+                    config_fingerprint=entry["config_fingerprint"],
+                )
+                room_dict = self._serialize_room(db, room)
+            return 200, {"ok": True, "room": room_dict}
 
     def lobby_join_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
             room_id = str(payload.get("room_id", "")).strip()
-            room = self.race_rooms.get(room_id)
-            if not room:
-                return 404, {"ok": False, "error": "Race room not found"}
-            if room.get("status") != "OPEN":
-                return 409, {"ok": False, "error": "Race already started"}
             pid = account["player_id"]
-            players = room.get("players", [])
-            already = any(p.get("player_id") == pid for p in players)
-            if not already:
-                if len(players) >= int(room.get("max_humans", 4)):
-                    return 409, {"ok": False, "error": "Race room is full"}
-                entry = self._lobby_public_entry(account, True)
-                entry["device"] = str(payload.get("device", "PC"))
-                entry["network_role"] = "CLIENT"
-                entry["connection_status"] = "CONNECTED"
-                players.append(entry)
-                room["players"] = players
-            room["updated_at"] = time.time()
-            return 200, {"ok": True, "room": room}
+            entry = self._lobby_public_entry(account, True)
+
+            ok_car, cid, _ = self.vehicle_validator.validate_vehicle_id(entry["selected_car_id"])
+            if not ok_car:
+                return 400, {"ok": False, "error": f"Invalid vehicle '{entry['selected_car_id']}'"}
+
+            try:
+                with self.db.transaction() as db:
+                    g_veh = GarageRepository(db).get_vehicle(pid, cid)
+                    if g_veh is None or not g_veh.is_owned:
+                        return 403, {"ok": False, "error": f"Vehicle '{cid}' is not owned"}
+
+                    rrepo = RaceRepository(db)
+                    rrepo.join_room(
+                        room_id,
+                        pid,
+                        device=str(payload.get("device", "PC")),
+                        selected_car_id=cid,
+                        config_fingerprint=entry["config_fingerprint"],
+                        ready=bool(payload.get("ready", True)),
+                    )
+                    room = rrepo.get_room(room_id)
+                    self._sync_room_cache.pop(room_id, None)
+                    room_dict = self._serialize_room(db, room)
+                return 200, {"ok": True, "room": room_dict}
+            except RoomNotFoundError:
+                return 404, {"ok": False, "error": "Race room not found"}
+            except RoomAlreadyStartedError:
+                return 409, {"ok": False, "error": "Race already started"}
+            except DuplicateMembershipError:
+                return 409, {"ok": False, "error": "Already in race room"}
+            except RoomFullError:
+                return 409, {"ok": False, "error": "Race room is full"}
+
+    def lobby_race_set_ready(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        with LOCK:
+            room_id = str(payload.get("room_id", "")).strip()
+            ready = bool(payload.get("ready", True))
+            try:
+                with self.db.transaction() as db:
+                    rrepo = RaceRepository(db)
+                    rrepo.set_player_ready(room_id, account["player_id"], ready)
+                    room = rrepo.get_room(room_id)
+                    self._sync_room_cache.pop(room_id, None)
+                    room_dict = self._serialize_room(db, room)
+                return 200, {"ok": True, "room": room_dict}
+            except RoomNotFoundError:
+                return 404, {"ok": False, "error": "Race room not found"}
+            except RoomAlreadyStartedError as exc:
+                return 409, {"ok": False, "error": str(exc)}
+            except RaceRoomError as exc:
+                return 403, {"ok": False, "error": str(exc)}
 
     def lobby_leave_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
             pid = account["player_id"]
             target_id = str(payload.get("room_id", "")).strip()
-            for rid in list(self.race_rooms.keys()):
-                if target_id and rid != target_id:
-                    continue
-                room = self.race_rooms[rid]
-                if room.get("host_id") == pid and room.get("status") == "OPEN":
-                    self.race_rooms.pop(rid, None)
+            with self.db.transaction() as db:
+                rrepo = RaceRepository(db)
+                if target_id:
+                    rrepo.leave_room(target_id, pid)
+                    self._sync_room_cache.pop(target_id, None)
+                    self._room_member_cache.pop(target_id, None)
                 else:
-                    room["players"] = [p for p in room.get("players", []) if p.get("player_id") != pid]
-                    room["updated_at"] = time.time()
+                    for r in rrepo.list_rooms():
+                        if rrepo.get_room_player(r.room_id, pid) is not None:
+                            rrepo.leave_room(r.room_id, pid)
+                            self._sync_room_cache.pop(r.room_id, None)
+                            self._room_member_cache.pop(r.room_id, None)
             return 200, {"ok": True}
 
     def lobby_start_race(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
             room_id = str(payload.get("room_id", "")).strip()
-            room = self.race_rooms.get(room_id)
-            if not room:
+            run_id = str(payload.get("race_run_id", "")).strip() or None
+            try:
+                with self.db.transaction() as db:
+                    rrepo = RaceRepository(db)
+                    room = rrepo.start_race(room_id, account["player_id"], race_run_id=run_id)
+                    self._room_states[room_id] = {}
+                    self._room_state_meta[room_id] = {}
+                    self._room_results[room_id] = []
+                    self._room_member_cache.pop(room_id, None)
+                    self._sync_room_cache.pop(room_id, None)
+                    room_dict = self._serialize_room(db, room)
+                return 200, {"ok": True, "room": room_dict}
+            except RoomNotFoundError:
                 return 404, {"ok": False, "error": "Race room not found"}
-            if room.get("host_id") != account["player_id"]:
-                return 403, {"ok": False, "error": "Only host can start race"}
-            room["status"] = "STARTED"
-            room["race_phase"] = "LOADING"
-            room["race_run_id"] = str(payload.get("race_run_id", f"net_{int(time.time())}"))
-            room["loaded_players"] = []
-            room["states"] = {}
-            room["last_seen"] = {}
-            room["results"] = []
-            room["countdown_start_ts"] = 0.0
-            room["go_ts"] = 0.0
-            room["updated_at"] = time.time()
-            return 200, {"ok": True, "room": room}
+            except UnauthorizedHostError as exc:
+                return 403, {"ok": False, "error": str(exc)}
+            except RoomAlreadyStartedError as exc:
+                return 409, {"ok": False, "error": str(exc)}
 
     def lobby_race_ready(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with LOCK:
             room_id = str(payload.get("room_id", "")).strip()
-            room = self.race_rooms.get(room_id)
-            if not room:
-                return 404, {"ok": False, "error": "Race room not found"}
             pid = account["player_id"]
-            players = room.get("players", [])
-            if not any(p.get("player_id") == pid for p in players):
-                return 403, {"ok": False, "error": "Not a member of this race room"}
-            loaded = room.setdefault("loaded_players", [])
-            if pid not in loaded:
-                loaded.append(pid)
-            now = time.time()
-            if len(loaded) >= len(players) and room.get("race_phase") in ("LOBBY", "LOADING"):
-                room["race_phase"] = "COUNTDOWN"
-                room["countdown_start_ts"] = now
-                room["go_ts"] = now + 4.0
-            room["updated_at"] = now
-            return 200, {
-                "ok": True,
-                "race_phase": room.get("race_phase", "LOADING"),
-                "loaded_count": len(loaded),
-                "total_players": len(players),
-                "countdown_start_ts": room.get("countdown_start_ts", 0.0),
-                "go_ts": room.get("go_ts", 0.0),
-                "server_ts": now,
+            try:
+                with self.db.transaction() as db:
+                    rrepo = RaceRepository(db)
+                    room = rrepo.mark_loaded(room_id, pid)
+                    self._sync_room_cache.pop(room_id, None)
+                    members = rrepo.list_room_players(room_id)
+                    loaded_count = sum(1 for m in members if m.is_loaded)
+                    now = time.time()
+                    cd_ts = room.countdown_start_at.timestamp() if room.countdown_start_at else 0.0
+                    go_ts = room.go_at.timestamp() if room.go_at else 0.0
+                    return 200, {
+                        "ok": True,
+                        "race_phase": room.race_phase,
+                        "loaded_count": loaded_count,
+                        "total_players": len(members),
+                        "countdown_start_ts": cd_ts,
+                        "go_ts": go_ts,
+                        "server_ts": now,
+                    }
+            except RoomNotFoundError:
+                return 404, {"ok": False, "error": "Race room not found"}
+            except RaceRoomError as exc:
+                return 403 if "member" in str(exc).lower() else 409, {"ok": False, "error": str(exc)}
+
+    @staticmethod
+    def _validate_vec(val: Any, min_len: int, max_len: int, bound: float) -> Tuple[bool, Optional[List[float]]]:
+        if not isinstance(val, (list, tuple)) or not (min_len <= len(val) <= max_len):
+            return False, None
+        out: List[float] = []
+        for item in val:
+            try:
+                f = float(item)
+            except (TypeError, ValueError):
+                return False, None
+            if not math.isfinite(f) or abs(f) > bound:
+                return False, None
+            out.append(f)
+        return True, out
+
+    def _validate_and_normalize_sync_state(
+        self,
+        state_in: Dict[str, Any],
+        slot_idx: int,
+        pid: str,
+        player_name: str,
+        vehicle_id: str,
+        now: float,
+    ) -> Tuple[bool, str, Dict[str, Any]]:
+        state_copy = dict(state_in)
+
+        for key, bound in (("pos", 100000.0), ("position", 100000.0)):
+            if key in state_copy:
+                ok, vec = self._validate_vec(state_copy[key], 3, 3, bound)
+                if not ok:
+                    return False, f"Invalid {key} vector", {}
+                state_copy[key] = vec
+
+        for key, bound in (("rot", 1000.0), ("rotation", 1000.0)):
+            if key in state_copy:
+                ok, vec = self._validate_vec(state_copy[key], 3, 4, bound)
+                if not ok:
+                    return False, f"Invalid {key} vector", {}
+                state_copy[key] = vec
+
+        for key, bound in (("vel", 500.0), ("velocity", 500.0)):
+            if key in state_copy:
+                ok, vec = self._validate_vec(state_copy[key], 3, 3, bound)
+                if not ok:
+                    return False, f"Invalid {key} vector", {}
+                state_copy[key] = vec
+
+        for key, lo, hi in (
+            ("steering", -1.5, 1.5),
+            ("steer", -1.5, 1.5),
+            ("throttle", 0.0, 1.0),
+            ("acceleration", 0.0, 1.0),
+            ("brake", 0.0, 1.0),
+            ("progress", 0.0, 1.0),
+        ):
+            if key in state_copy:
+                try:
+                    val = float(state_copy[key])
+                except (TypeError, ValueError):
+                    return False, f"Invalid {key}", {}
+                if not math.isfinite(val) or val < lo or val > hi:
+                    return False, f"{key} out of range [{lo}, {hi}]", {}
+                state_copy[key] = val
+
+        if "lap" in state_copy:
+            try:
+                lap = int(state_copy["lap"])
+            except (TypeError, ValueError):
+                return False, "Invalid lap", {}
+            if lap < 0 or lap > 999:
+                return False, "lap out of range", {}
+            state_copy["lap"] = lap
+
+        if "damage" in state_copy and isinstance(state_copy["damage"], (int, float)):
+            dmg = float(state_copy["damage"])
+            if not math.isfinite(dmg) or dmg < 0.0 or dmg > 1.0:
+                return False, "damage out of range [0, 1]", {}
+            state_copy["damage"] = dmg
+
+        if "drift" in state_copy:
+            state_copy["drift"] = bool(state_copy["drift"])
+
+        # Authoritative identity & slot enforcement (anti-spoofing)
+        state_copy["slot"] = slot_idx
+        state_copy["slot_idx"] = slot_idx
+        state_copy["player_id"] = pid
+        state_copy["name"] = player_name
+        state_copy["username"] = player_name
+        state_copy["vehicle_id"] = vehicle_id
+        state_copy["server_ts"] = now
+        return True, "", state_copy
+
+    def _load_sync_room_cache(self, room_id: str) -> Optional[Dict[str, Any]]:
+        with self.db.session() as db:
+            rrepo = RaceRepository(db)
+            room = rrepo.get_room(room_id)
+            if not room:
+                return None
+            room_dict = self._serialize_room(db, room)
+            members_raw = rrepo.list_room_players(room_id)
+            members_map: Dict[str, Dict[str, Any]] = {}
+            for m, p_out in zip(members_raw, room_dict["players"]):
+                ls = m.last_seen_at.timestamp() if m.last_seen_at else time.time()
+                members_map[m.player_id] = {
+                    "slot_idx": m.slot_idx,
+                    "selected_car_id": m.selected_car_id,
+                    "connection_status": m.connection_status,
+                    "last_seen_ts": ls,
+                    "player_dict": p_out,
+                }
+            cache_entry = {
+                "room_id": room.room_id,
+                "race_run_id": room.race_run_id or "",
+                "track_name": room.track_name,
+                "tier_id": room.tier_id,
+                "race_phase": room.race_phase,
+                "countdown_start_ts": room_dict["countdown_start_ts"],
+                "go_ts": room_dict["go_ts"],
+                "members": members_map,
+                "last_db_flush": time.time(),
             }
+            self._sync_room_cache[room_id] = cache_entry
+            if room_id not in self._room_results and room_dict.get("results"):
+                restored = []
+                for idx, r_item in enumerate(room_dict["results"], start=1):
+                    item = dict(r_item)
+                    item.setdefault("position", idx)
+                    restored.append(item)
+                self._room_results[room_id] = restored
+            return cache_entry
 
     def lobby_race_sync(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+        t0 = time.perf_counter()
         with LOCK:
+            self.sync_metrics["total_sync_requests"] += 1
             room_id = str(payload.get("room_id", "")).strip()
-            room = self.race_rooms.get(room_id)
-            if not room:
-                return 404, {"ok": False, "error": "Race room not found"}
             pid = account["player_id"]
-            players = room.get("players", [])
-            slot_idx = -1
-            player_name = account.get("username", "Player")
-            for idx, p in enumerate(players):
-                if p.get("player_id") == pid:
-                    slot_idx = idx
-                    player_name = p.get("username", player_name)
-                    break
-            if slot_idx < 0:
+
+            rc = self._sync_room_cache.get(room_id)
+            if rc is None:
+                rc = self._load_sync_room_cache(room_id)
+                if rc is None:
+                    return 404, {"ok": False, "error": "Race room not found"}
+
+            member_info = rc["members"].get(pid)
+            if member_info is None:
                 return 403, {"ok": False, "error": "Not a member of this race room"}
 
+            slot_idx = int(member_info["slot_idx"])
+            player_name = account.get("username", "Player")
             now = time.time()
-            go_ts = float(room.get("go_ts", 0.0))
-            if room.get("race_phase") == "COUNTDOWN" and go_ts > 0.0 and now >= go_ts:
-                room["race_phase"] = "RACING"
+            go_ts = float(rc["go_ts"])
+            dirty_db = False
+            new_result_rec: Optional[Dict[str, Any]] = None
+
+            if rc["race_phase"] == "COUNTDOWN" and go_ts > 0.0 and now >= go_ts:
+                rc["race_phase"] = "RACING"
+                dirty_db = True
 
             state_in = payload.get("state")
             if isinstance(state_in, dict):
-                s_key = str(slot_idx)
-                state_copy = dict(state_in)
-                state_copy["slot"] = slot_idx
-                state_copy["player_id"] = pid
-                state_copy["name"] = player_name
-                state_copy["server_ts"] = now
-                room.setdefault("states", {})[s_key] = state_copy
-                room.setdefault("last_seen", {})[s_key] = now
+                meta = self._room_state_meta.setdefault(room_id, {}).setdefault(
+                    slot_idx, {"last_seq": -1, "last_client_ts": 0.0}
+                )
+                if "seq" in state_in:
+                    try:
+                        seq = int(state_in["seq"])
+                    except (TypeError, ValueError):
+                        self.sync_metrics["invalid_rejected"] += 1
+                        return 400, {"ok": False, "error": "Invalid seq"}
+                    if seq <= int(meta["last_seq"]):
+                        self.sync_metrics["stale_rejected"] += 1
+                        return 409, {"ok": False, "error": "Stale state sequence"}
+                    meta["last_seq"] = seq
 
-                # Authoritative finish validation
-                if bool(state_copy.get("finished", False)) and float(state_copy.get("progress", 0.0)) >= 0.90:
-                    results = room.setdefault("results", [])
+                if "client_ts" in state_in:
+                    try:
+                        cts = float(state_in["client_ts"])
+                    except (TypeError, ValueError):
+                        self.sync_metrics["invalid_rejected"] += 1
+                        return 400, {"ok": False, "error": "Invalid client_ts"}
+                    if not math.isfinite(cts) or cts < float(meta["last_client_ts"]) - 0.05 or (now - cts) > self.max_stale_age_sec:
+                        self.sync_metrics["stale_rejected"] += 1
+                        return 409, {"ok": False, "error": "Stale telemetry timestamp"}
+                    meta["last_client_ts"] = cts
+
+                ok_val, val_err, state_copy = self._validate_and_normalize_sync_state(
+                    state_in, slot_idx, pid, player_name, member_info["selected_car_id"], now
+                )
+                if not ok_val:
+                    self.sync_metrics["invalid_rejected"] += 1
+                    return 400, {"ok": False, "error": val_err}
+
+                self._room_states.setdefault(room_id, {})[str(slot_idx)] = state_copy
+
+                if (
+                    rc["race_phase"] in ("RACING", "FINISHED")
+                    and bool(state_copy.get("finished", False))
+                    and float(state_copy.get("progress", 0.0)) >= 0.90
+                ):
+                    results = self._room_results.setdefault(room_id, [])
                     if not any(r.get("player_id") == pid for r in results):
+                        elapsed = max(0.0, now - go_ts) if go_ts > 0.0 else self.min_finish_sec
+                        try:
+                            claimed_fin = float(state_copy.get("finish_sec", elapsed))
+                        except (TypeError, ValueError):
+                            self.sync_metrics["invalid_rejected"] += 1
+                            return 400, {"ok": False, "error": "Invalid finish_sec"}
+                        if not math.isfinite(claimed_fin) or claimed_fin < self.min_finish_sec:
+                            self.sync_metrics["invalid_rejected"] += 1
+                            return 400, {"ok": False, "error": "Invalid finish_sec"}
+                        if go_ts > 0.0 and claimed_fin < (elapsed * 0.5):
+                            claimed_fin = elapsed
+
                         results.append({
                             "slot": slot_idx,
                             "player_id": pid,
                             "name": player_name,
-                            "finish_sec": float(state_copy.get("finish_sec", max(0.0, now - go_ts))),
+                            "finish_sec": claimed_fin,
                         })
                         results.sort(key=lambda x: x["finish_sec"])
-                        if len(results) >= len(players):
-                            room["race_phase"] = "FINISHED"
+                        assigned_pos = 1
+                        for pos_idx, r_item in enumerate(results, start=1):
+                            r_item["position"] = pos_idx
+                            if r_item["player_id"] == pid:
+                                assigned_pos = min(4, pos_idx)
 
-            disconnected = []
-            if room.get("race_phase") in ("COUNTDOWN", "RACING"):
-                last_seen = room.get("last_seen", {})
-                for idx in range(len(players)):
-                    ls = last_seen.get(str(idx))
-                    if ls is not None and (now - float(ls)) > 8.0:
-                        disconnected.append(idx)
+                        new_result_rec = {
+                            "position": assigned_pos,
+                            "finish_sec": claimed_fin,
+                        }
+                        dirty_db = True
+                        connected_count = sum(
+                            1 for m in rc["members"].values() if m["connection_status"] == "CONNECTED"
+                        )
+                        if len(results) >= max(1, connected_count):
+                            rc["race_phase"] = "FINISHED"
 
-            room["updated_at"] = now
+            # Heartbeat & disconnect sweep in memory
+            member_info["last_seen_ts"] = now
+            if member_info["connection_status"] == "DISCONNECTED":
+                member_info["connection_status"] = "CONNECTED"
+                member_info["player_dict"]["connection_status"] = "CONNECTED"
+                dirty_db = True
+
+            disconnected: List[int] = []
+            if rc["race_phase"] in ("COUNTDOWN", "RACING"):
+                for m_pid, m_info in rc["members"].items():
+                    if m_pid != pid and (now - float(m_info["last_seen_ts"])) > self.disconnect_timeout_sec:
+                        if m_info["connection_status"] == "CONNECTED":
+                            m_info["connection_status"] = "DISCONNECTED"
+                            m_info["player_dict"]["connection_status"] = "DISCONNECTED"
+                            dirty_db = True
+                        disconnected.append(int(m_info["slot_idx"]))
+                    elif m_info["connection_status"] == "DISCONNECTED":
+                        disconnected.append(int(m_info["slot_idx"]))
+
+            # Throttled DB flush (every sync_db_heartbeat_interval_sec or on state transitions)
+            if dirty_db or (now - float(rc["last_db_flush"])) >= self.sync_db_heartbeat_interval_sec:
+                with self.db.transaction() as db:
+                    rrepo = RaceRepository(db)
+                    room = rrepo.get_room(room_id)
+                    if room is not None:
+                        room.race_phase = rc["race_phase"]
+                        room.updated_at = utc_now()
+                        for m_pid, m_info in rc["members"].items():
+                            db_m = rrepo.get_room_player(room_id, m_pid)
+                            if db_m is not None:
+                                db_m.connection_status = m_info["connection_status"]
+                                db_m.last_seen_at = datetime.fromtimestamp(m_info["last_seen_ts"], tz=timezone.utc)
+                        if new_result_rec is not None and rc["race_run_id"]:
+                            from sqlalchemy import select
+                            existing_db_res = db.scalar(
+                                select(RaceResult).where(
+                                    RaceResult.race_run_id == rc["race_run_id"],
+                                    RaceResult.player_id == pid,
+                                )
+                            )
+                            if existing_db_res is None:
+                                rrepo.record_result(
+                                    race_run_id=rc["race_run_id"],
+                                    player_id=pid,
+                                    position=new_result_rec["position"],
+                                    finish_sec=new_result_rec["finish_sec"],
+                                    room_id=room_id,
+                                    slot_idx=slot_idx,
+                                    track_name=rc["track_name"],
+                                    tier_id=rc["tier_id"],
+                                )
+                            # Keep DB positions aligned with sorted finish order
+                            pos_by_pid = {r["player_id"]: min(4, int(r["position"])) for r in self._room_results.get(room_id, [])}
+                            if pos_by_pid:
+                                all_db_res = db.scalars(
+                                    select(RaceResult).where(RaceResult.race_run_id == rc["race_run_id"])
+                                ).all()
+                                for row in all_db_res:
+                                    if row.player_id in pos_by_pid:
+                                        row.position = pos_by_pid[row.player_id]
+                rc["last_db_flush"] = now
+                self.sync_metrics["db_writes"] += 1
+
+            states_out = self._room_states.get(room_id, {})
+            since_ts = payload.get("since_ts")
+            exclude_self = bool(payload.get("exclude_self", False))
+            if since_ts is not None or exclude_self:
+                try:
+                    cutoff = float(since_ts) if since_ts is not None else -1.0
+                except (TypeError, ValueError):
+                    return 400, {"ok": False, "error": "Invalid since_ts"}
+                if not math.isfinite(cutoff):
+                    return 400, {"ok": False, "error": "Invalid since_ts"}
+                states_out = {
+                    k: v
+                    for k, v in states_out.items()
+                    if (not exclude_self or int(k) != slot_idx) and float(v.get("server_ts", 0.0)) > cutoff
+                }
+
+            players_list = [m["player_dict"] for m in sorted(rc["members"].values(), key=lambda x: x["slot_idx"])]
+            self.sync_metrics["last_proc_ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
             return 200, {
                 "ok": True,
-                "race_phase": room.get("race_phase", "LOADING"),
-                "countdown_start_ts": room.get("countdown_start_ts", 0.0),
+                "race_phase": rc["race_phase"],
+                "countdown_start_ts": rc["countdown_start_ts"],
                 "go_ts": go_ts,
                 "server_ts": now,
-                "states": room.get("states", {}),
-                "results": room.get("results", []),
+                "states": states_out,
+                "results": self._room_results.get(room_id, []),
                 "disconnected_slots": disconnected,
-                "players": players,
+                "players": players_list,
             }
 
     def validate_vehicle_config(self, account: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
@@ -887,8 +1993,11 @@ class BackendState:
 
             shared_cash = 0
             if gift_type == "prize_share":
-                pct = int(payload.get("share_pct", 0))
-                pool = int(payload.get("prize_pool", 0))
+                try:
+                    pct = int(payload.get("share_pct", 0))
+                    pool = int(payload.get("prize_pool", 0))
+                except (TypeError, ValueError):
+                    return 400, {"ok": False, "error": "Invalid prize share parameters"}
                 if pct < 5 or pct > 50 or pool <= 0:
                     return 400, {"ok": False, "error": "Prize share must be 5-50% of positive prize pool"}
                 shared_cash = int(round(pool * (pct / 100.0)))
@@ -1063,7 +2172,10 @@ class BackendState:
             tx_id = str(payload.get("gift_tx_id", "")).strip()
             receiver_id = str(payload.get("receiver_id", "")).strip().lower()
             gtype = str(payload.get("gift_type", "cash")).strip().lower()
-            amount = int(payload.get("gift_amount", 0))
+            try:
+                amount = int(payload.get("gift_amount", 0))
+            except (TypeError, ValueError):
+                return 400, {"ok": False, "error": "Invalid gift_amount"}
             if not tx_id or not receiver_id or receiver_id == account["player_id"]:
                 return 400, {"ok": False, "error": "Invalid gift parameters"}
             if tx_id in self.gifts or tx_id in self.seen_tx_ids:
@@ -1142,8 +2254,11 @@ class BackendState:
         with LOCK:
             tx_id = str(payload.get("tx_id", "")).strip()
             recipient_id = str(payload.get("recipient_id", "")).strip().lower()
-            fuel_amount = float(payload.get("fuel_amount", 0.0))
-            if not tx_id or not recipient_id or fuel_amount <= 0.0:
+            try:
+                fuel_amount = float(payload.get("fuel_amount", 0.0))
+            except (TypeError, ValueError):
+                return 400, {"ok": False, "error": "Invalid fuel_amount"}
+            if not tx_id or not recipient_id or not math.isfinite(fuel_amount) or fuel_amount <= 0.0:
                 return 400, {"ok": False, "error": "Invalid fuel transfer parameters"}
             if tx_id in self.fuel_transfers or tx_id in self.seen_tx_ids:
                 return 409, {"ok": False, "error": "Duplicate fuel transfer transaction"}
@@ -1187,28 +2302,46 @@ class BackendState:
 
 
 def make_handler(state: BackendState):
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, format: str, *args: Any) -> None:
-            pass
+    log_requests = os.environ.get("LOG_REQUESTS", "").strip().lower() in ("1", "true", "yes")
 
-        def _send_json(self, status: int, body: Dict[str, Any]) -> None:
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, format: str, *args: Any) -> None:
+            if log_requests:
+                sys.stderr.write(f"[HTTP] {self.address_string()} - {format % args}\n")
+
+        def _send_json(self, status: int, body: Dict[str, Any], close_conn: bool = False) -> None:
             raw = json.dumps(body).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))
+            if close_conn:
+                self.send_header("Connection", "close")
+                self.close_connection = True
             self.end_headers()
             self.wfile.write(raw)
 
-        def _read_json(self) -> Dict[str, Any]:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0:
-                return {}
+        def _read_json(self) -> Tuple[Optional[Dict[str, Any]], Optional[Tuple[int, str]]]:
+            raw_len = self.headers.get("Content-Length", "0")
+            try:
+                length = int(raw_len)
+            except (TypeError, ValueError):
+                return None, (400, "Invalid Content-Length")
+            if length < 0:
+                return None, (400, "Invalid Content-Length")
+            if length == 0:
+                return {}, None
+            if length > 65536:
+                return None, (413, "Payload too large")
             raw = self.rfile.read(length)
             try:
                 parsed = json.loads(raw.decode("utf-8"))
-                return parsed if isinstance(parsed, dict) else {}
             except Exception:
-                return {}
+                return None, (400, "Invalid JSON payload")
+            if not isinstance(parsed, dict):
+                return None, (400, "JSON body must be an object")
+            return parsed, None
 
         def _bearer_token(self) -> Optional[str]:
             auth = self.headers.get("Authorization", "")
@@ -1216,13 +2349,49 @@ def make_handler(state: BackendState):
                 return auth[7:].strip()
             return None
 
+        def do_HEAD(self) -> None:
+            path = urlparse(self.path).path
+            if path == "/health":
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def do_OPTIONS(self) -> None:
+            self.send_response(204)
+            self.send_header("Allow", "GET, POST, HEAD, OPTIONS")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def do_GET(self) -> None:
+            try:
+                self._handle_get()
+            except Exception as exc:
+                sys.stderr.write(f"[BACKEND][ERROR] GET {self.path}: {exc}\n")
+                self._send_json(500, {"ok": False, "error": "Internal server error"}, close_conn=True)
+
+        def _handle_get(self) -> None:
             path = urlparse(self.path).path
             if path == "/health":
                 self._send_json(200, {"ok": True})
                 return
             if path == "/lobby/state":
                 st, body = state.lobby_state()
+                self._send_json(st, body)
+                return
+            if path == "/lobby/list":
+                st, body = state.lobby_list()
+                self._send_json(st, body)
+                return
+            if path == "/lobby/details":
+                from urllib.parse import parse_qs
+                qs = parse_qs(urlparse(self.path).query)
+                lid = (qs.get("lobby_id") or ["global"])[0]
+                st, body = state.lobby_details(lid)
                 self._send_json(st, body)
                 return
             if path == "/lobby/races":
@@ -1235,6 +2404,18 @@ def make_handler(state: BackendState):
                 return
             if path == "/auth/me":
                 self._send_json(200, {"ok": True, "account": state._public_account_view(account)})
+            elif path == "/profile":
+                st, body = state.get_profile(account)
+                self._send_json(st, body)
+            elif path == "/garage":
+                st, body = state.get_garage(account)
+                self._send_json(st, body)
+            elif path == "/tracks":
+                st, body = state.get_tracks(account)
+                self._send_json(st, body)
+            elif path == "/progression":
+                st, body = state.get_progression(account)
+                self._send_json(st, body)
             elif path == "/economy/wallet":
                 self._send_json(200, {"ok": True, "wallet": account["wallet"]})
             elif path == "/social/state":
@@ -1248,18 +2429,52 @@ def make_handler(state: BackendState):
                 self._send_json(404, {"ok": False, "error": "Not found"})
 
         def do_POST(self) -> None:
+            try:
+                self._handle_post()
+            except Exception as exc:
+                sys.stderr.write(f"[BACKEND][ERROR] POST {self.path}: {exc}\n")
+                self._send_json(500, {"ok": False, "error": "Internal server error"}, close_conn=True)
+
+        def _handle_post(self) -> None:
             path = urlparse(self.path).path
-            body = self._read_json()
+            body, read_err = self._read_json()
+            if read_err is not None:
+                err_code, err_msg = read_err
+                self._send_json(err_code, {"ok": False, "error": err_msg}, close_conn=(err_code == 413))
+                return
+            assert body is not None
             if path == "/auth/register":
-                st, res = state.register(str(body.get("username", "")), str(body.get("password", "")), str(body.get("avatar", "racer_1")))
+                raw_u = body.get("username")
+                raw_p = body.get("password")
+                raw_a = body.get("avatar")
+                st, res = state.register(
+                    str(raw_u) if raw_u is not None else "",
+                    str(raw_p) if raw_p is not None else "",
+                    str(raw_a) if raw_a is not None else "racer_1",
+                    email=body.get("email") if isinstance(body.get("email"), str) else None,
+                )
                 self._send_json(st, res)
                 return
             if path == "/auth/login":
-                st, res = state.login(str(body.get("username", "")), str(body.get("password", "")))
+                raw_u = body.get("username")
+                raw_p = body.get("password")
+                st, res = state.login(
+                    str(raw_u) if raw_u is not None else "",
+                    str(raw_p) if raw_p is not None else "",
+                )
                 self._send_json(st, res)
                 return
 
             token = self._bearer_token()
+            if path == "/lobby/race/sync":
+                account = state.authenticate_light(token)
+                if not account:
+                    self._send_json(401, {"ok": False, "error": "Unauthorized"})
+                    return
+                st, res = state.lobby_race_sync(account, body)
+                self._send_json(st, res)
+                return
+
             account = state.authenticate(token)
             if not account:
                 self._send_json(401, {"ok": False, "error": "Unauthorized"})
@@ -1267,6 +2482,8 @@ def make_handler(state: BackendState):
 
             if path == "/auth/logout":
                 st, res = state.logout(token or "")
+            elif path == "/profile/update":
+                st, res = state.update_profile(account, body)
             elif path == "/garage/select":
                 st, res = state.select_car(account, str(body.get("car_id", "")))
             elif path == "/garage/customize":
@@ -1281,24 +2498,26 @@ def make_handler(state: BackendState):
                 st, res = state.race_entry(account, str(body.get("tier_id", "beginner")), str(body.get("entry_run_id", "")))
             elif path == "/economy/race_reward":
                 st, res = state.race_reward(account, body)
+            elif path == "/lobby/create":
+                st, res = state.lobby_create(account, body)
             elif path == "/lobby/join":
-                st, res = state.lobby_join(account, bool(body.get("ready", False)))
+                st, res = state.lobby_join(account, bool(body.get("ready", False)), str(body.get("lobby_id", "global")))
             elif path == "/lobby/ready":
-                st, res = state.lobby_ready(account, bool(body.get("ready", False)))
+                st, res = state.lobby_ready(account, bool(body.get("ready", False)), str(body.get("lobby_id", "global")))
             elif path == "/lobby/leave":
-                st, res = state.lobby_leave(account)
+                st, res = state.lobby_leave(account, str(body.get("lobby_id", "global")))
             elif path == "/lobby/race/create":
                 st, res = state.lobby_create_race(account, body)
             elif path == "/lobby/race/join":
                 st, res = state.lobby_join_race(account, body)
+            elif path == "/lobby/race/set_ready":
+                st, res = state.lobby_race_set_ready(account, body)
             elif path == "/lobby/race/leave":
                 st, res = state.lobby_leave_race(account, body)
             elif path == "/lobby/race/start":
                 st, res = state.lobby_start_race(account, body)
             elif path == "/lobby/race/ready":
                 st, res = state.lobby_race_ready(account, body)
-            elif path == "/lobby/race/sync":
-                st, res = state.lobby_race_sync(account, body)
             elif path == "/vehicle/validate":
                 st, res = state.validate_vehicle_config(account, body)
             elif path == "/race/register":
@@ -1344,15 +2563,22 @@ def make_handler(state: BackendState):
     return Handler
 
 
+class BackendHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 def main() -> None:
+    default_host = os.environ.get("HOST", "127.0.0.1").strip() or "127.0.0.1"
+    default_port = int(os.environ.get("PORT", "8765"))
     parser = argparse.ArgumentParser(description="Nevada Roam Local Backend Server")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--host", default=default_host)
+    parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--data-dir", default=str(DATA_DIR))
     args = parser.parse_args()
 
     state = BackendState(Path(args.data_dir))
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(state))
+    server = BackendHTTPServer((args.host, args.port), make_handler(state))
     print(f"[BACKEND] Listening on http://{args.host}:{args.port} (data={state.data_dir})", flush=True)
     try:
         server.serve_forever()
