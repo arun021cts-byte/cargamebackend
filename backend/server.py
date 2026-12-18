@@ -122,8 +122,11 @@ class BackendState:
         self.session_ttl_seconds = int(
             session_ttl_seconds or os.environ.get("SESSION_TTL_SECONDS", "86400")
         )
+        env_db_url = os.environ.get("DATABASE_URL", "").strip()
         if database_url:
             resolved_db_url = database_url
+        elif env_db_url:
+            resolved_db_url = env_db_url
         elif data_dir is not None:
             resolved_db_url = f"sqlite:///{(self.data_dir / 'cargame.db').as_posix()}"
         else:
@@ -171,6 +174,15 @@ class BackendState:
         self.fuel_transfers: Dict[str, Dict[str, Any]] = {}
         self.fuel_trucks: Dict[str, Dict[str, Any]] = {}
         self.seen_tx_ids: set = set()
+
+    def health_status(self) -> Tuple[int, Dict[str, Any]]:
+        try:
+            hc = self.db.health_check()
+            if bool(hc.get("ok", False)):
+                return 200, {"ok": True, "db": "ok"}
+        except Exception:
+            pass
+        return 503, {"ok": False, "db": "unavailable", "error": "Database unavailable"}
 
     def _account_path(self, player_id: str) -> Path:
         return self.accounts_dir / f"{player_id}.json"
@@ -2352,7 +2364,8 @@ def make_handler(state: BackendState):
         def do_HEAD(self) -> None:
             path = urlparse(self.path).path
             if path == "/health":
-                self.send_response(200)
+                st, _ = state.health_status()
+                self.send_response(st)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
@@ -2377,7 +2390,8 @@ def make_handler(state: BackendState):
         def _handle_get(self) -> None:
             path = urlparse(self.path).path
             if path == "/health":
-                self._send_json(200, {"ok": True})
+                st, body = state.health_status()
+                self._send_json(st, body)
                 return
             if path == "/lobby/state":
                 st, body = state.lobby_state()
