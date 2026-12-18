@@ -6,12 +6,15 @@ backend-validated wallet/garage/economy transactions, and a sanitized public lob
 """
 
 import argparse
+from collections import deque
 import hashlib
 import hmac
+import ipaddress
 import json
 import math
 import os
 import secrets
+import signal
 import sys
 import threading
 import time
@@ -19,7 +22,7 @@ import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +110,251 @@ def _verify_password(password: str, stored_hash: str, salt_hex: str) -> bool:
     return hmac.compare_digest(dk_hex, stored_hash)
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return default
+
+
+def _parse_positive_float(name: str, raw: Optional[str] = None, default: float = 15.0) -> float:
+    """Parse and validate a positive finite float configuration value."""
+    val_str = (os.environ.get(name, "") if raw is None else raw).strip()
+    if not val_str:
+        return default
+    try:
+        val = float(val_str)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid {name} value: {val_str!r}") from exc
+    if not math.isfinite(val) or val <= 0.0:
+        raise ValueError(f"{name} must be > 0 and finite, got {val_str!r}")
+    return val
+
+
+def _parse_positive_int(name: str, raw: Optional[str] = None, default: int = 10) -> int:
+    """Parse and validate a positive integer configuration value."""
+    val_str = (os.environ.get(name, "") if raw is None else raw).strip()
+    if not val_str:
+        return default
+    try:
+        val = int(val_str)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid {name} value: {val_str!r}") from exc
+    if val <= 0:
+        raise ValueError(f"{name} must be > 0, got {val_str!r}")
+    return val
+
+
+def _parse_socket_timeout(raw: Optional[str] = None, default: float = 15.0) -> float:
+    """Parse and validate HTTP socket timeout in seconds (must be finite and > 0)."""
+    return _parse_positive_float("HTTP_SOCKET_TIMEOUT_SEC", raw=raw, default=default)
+
+
+def _parse_trusted_proxies(raw: Optional[str] = None) -> Tuple[Any, ...]:
+    """Parse comma-separated trusted proxy IPs or CIDR networks."""
+    raw_str = (os.environ.get("TRUSTED_PROXIES", "127.0.0.1,::1") if raw is None else raw).strip()
+    networks: List[Any] = []
+    for part in raw_str.split(","):
+        item = part.strip()
+        if not item:
+            continue
+        try:
+            networks.append(ipaddress.ip_network(item, strict=False))
+        except ValueError:
+            continue
+    return tuple(networks)
+
+
+def _parse_ip_candidate(raw: str) -> Optional[Any]:
+    """Parse a single IP address string safely, ignoring brackets or zone IDs."""
+    text = (raw or "").strip()
+    if not text:
+        return None
+    if text.startswith("[") and text.endswith("]"):
+        text = text[1:-1]
+    if "%" in text:
+        text = text.split("%", 1)[0]
+    try:
+        return ipaddress.ip_address(text)
+    except ValueError:
+        return None
+
+
+def _is_trusted_ip(addr: Any, trusted_networks: Tuple[Any, ...]) -> bool:
+    return any(addr in net for net in trusted_networks)
+
+
+def extract_client_ip(
+    peer_ip: str,
+    headers: Any,
+    trust_proxy_headers: bool,
+    trusted_networks: Tuple[Any, ...],
+) -> str:
+    """Resolve client IP, trusting forwarded headers only from configured trusted proxies."""
+    peer_addr = _parse_ip_candidate(peer_ip)
+    normalized_peer = str(peer_addr) if peer_addr is not None else (peer_ip or "unknown")
+    if not trust_proxy_headers or peer_addr is None or not _is_trusted_ip(peer_addr, trusted_networks):
+        return normalized_peer
+
+    if headers is not None:
+        xff = headers.get("X-Forwarded-For", "")
+        if xff:
+            parts = [p.strip() for p in xff.split(",") if p.strip()]
+            for candidate in reversed(parts):
+                addr = _parse_ip_candidate(candidate)
+                if addr is None:
+                    continue
+                if not _is_trusted_ip(addr, trusted_networks):
+                    return str(addr)
+
+        x_real = headers.get("X-Real-IP", "")
+        if x_real:
+            addr = _parse_ip_candidate(x_real)
+            if addr is not None:
+                return str(addr)
+
+    return normalized_peer
+
+
+class AuthRateLimiter:
+    """Thread-safe in-memory sliding-window rate limiter for auth endpoints."""
+
+    def __init__(
+        self,
+        *,
+        enabled: bool = True,
+        login_max: int = 10,
+        login_window_sec: float = 60.0,
+        login_ip_max: int = 30,
+        register_max: int = 10,
+        register_window_sec: float = 300.0,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.enabled = enabled
+        if int(login_max) <= 0:
+            raise ValueError(f"login_max must be > 0, got {login_max!r}")
+        if int(login_ip_max) <= 0:
+            raise ValueError(f"login_ip_max must be > 0, got {login_ip_max!r}")
+        if int(register_max) <= 0:
+            raise ValueError(f"register_max must be > 0, got {register_max!r}")
+        if not math.isfinite(float(login_window_sec)) or float(login_window_sec) <= 0.0:
+            raise ValueError(f"login_window_sec must be > 0 and finite, got {login_window_sec!r}")
+        if not math.isfinite(float(register_window_sec)) or float(register_window_sec) <= 0.0:
+            raise ValueError(f"register_window_sec must be > 0 and finite, got {register_window_sec!r}")
+        self.login_max = int(login_max)
+        self.login_window_sec = float(login_window_sec)
+        self.login_ip_max = int(login_ip_max)
+        self.register_max = int(register_max)
+        self.register_window_sec = float(register_window_sec)
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._buckets: Dict[Tuple[str, ...], Tuple[deque, float]] = {}
+        self._ops = 0
+
+    @classmethod
+    def from_env(cls, clock: Callable[[], float] = time.monotonic) -> "AuthRateLimiter":
+        return cls(
+            enabled=_env_bool("AUTH_RATE_LIMIT_ENABLED", True),
+            login_max=_parse_positive_int("LOGIN_RATE_LIMIT_MAX", default=10),
+            login_window_sec=_parse_positive_float("LOGIN_RATE_LIMIT_WINDOW_SEC", default=60.0),
+            login_ip_max=_parse_positive_int("LOGIN_IP_RATE_LIMIT_MAX", default=30),
+            register_max=_parse_positive_int("REGISTER_RATE_LIMIT_MAX", default=10),
+            register_window_sec=_parse_positive_float("REGISTER_RATE_LIMIT_WINDOW_SEC", default=300.0),
+            clock=clock,
+        )
+
+    def _prune_bucket(self, key: Tuple[str, ...], window_sec: float, now: float) -> deque:
+        entry = self._buckets.get(key)
+        if entry is None:
+            dq: deque = deque()
+            self._buckets[key] = (dq, window_sec)
+            return dq
+        dq, _ = entry
+        cutoff = now - window_sec
+        while dq and dq[0] <= cutoff:
+            dq.popleft()
+        return dq
+
+    def _sweep_expired_locked(self, now: float) -> int:
+        """Prune expired timestamps and evict empty buckets while holding self._lock."""
+        removed = 0
+        stale_keys: List[Tuple[str, ...]] = []
+        for key, (dq, window_sec) in self._buckets.items():
+            cutoff = now - window_sec
+            while dq and dq[0] <= cutoff:
+                dq.popleft()
+            if not dq:
+                stale_keys.append(key)
+        for key in stale_keys:
+            self._buckets.pop(key, None)
+            removed += 1
+        return removed
+
+    def cleanup_expired(self, now: Optional[float] = None) -> int:
+        """Remove expired timestamps and empty buckets; return count of evicted keys."""
+        ts = self._clock() if now is None else now
+        with self._lock:
+            return self._sweep_expired_locked(ts)
+
+    def _maybe_periodic_cleanup(self, now: float) -> None:
+        self._ops += 1
+        if self._ops % 256 == 0 or len(self._buckets) > 1024:
+            self._sweep_expired_locked(now)
+
+    def check_login(self, client_ip: str, username: str) -> Tuple[bool, int]:
+        """Check and record a login attempt; returns (allowed, retry_after_sec)."""
+        if not self.enabled:
+            return True, 0
+        ip_key = (client_ip or "unknown").strip() or "unknown"
+        uname_key = (username or "").strip().lower()
+        user_bucket_key = ("login_user", ip_key, uname_key)
+        ip_bucket_key = ("login_ip", ip_key)
+        now = self._clock()
+
+        with self._lock:
+            user_dq = self._prune_bucket(user_bucket_key, self.login_window_sec, now)
+            ip_dq = self._prune_bucket(ip_bucket_key, self.login_window_sec, now)
+
+            retry_after = 0
+            if len(user_dq) >= self.login_max:
+                retry_after = max(retry_after, max(1, math.ceil(user_dq[0] + self.login_window_sec - now)))
+            if len(ip_dq) >= self.login_ip_max:
+                retry_after = max(retry_after, max(1, math.ceil(ip_dq[0] + self.login_window_sec - now)))
+
+            if retry_after > 0:
+                if not user_dq:
+                    self._buckets.pop(user_bucket_key, None)
+                if not ip_dq:
+                    self._buckets.pop(ip_bucket_key, None)
+                return False, retry_after
+
+            user_dq.append(now)
+            ip_dq.append(now)
+            self._maybe_periodic_cleanup(now)
+            return True, 0
+
+    def check_register(self, client_ip: str) -> Tuple[bool, int]:
+        """Check and record a registration attempt; returns (allowed, retry_after_sec)."""
+        if not self.enabled:
+            return True, 0
+        ip_key = (client_ip or "unknown").strip() or "unknown"
+        reg_bucket_key = ("register_ip", ip_key)
+        now = self._clock()
+
+        with self._lock:
+            reg_dq = self._prune_bucket(reg_bucket_key, self.register_window_sec, now)
+            if len(reg_dq) >= self.register_max:
+                retry_after = max(1, math.ceil(reg_dq[0] + self.register_window_sec - now))
+                return False, retry_after
+            reg_dq.append(now)
+            self._maybe_periodic_cleanup(now)
+            return True, 0
+
+
 class BackendState:
     def __init__(
         self,
@@ -174,6 +422,7 @@ class BackendState:
         self.fuel_transfers: Dict[str, Dict[str, Any]] = {}
         self.fuel_trucks: Dict[str, Dict[str, Any]] = {}
         self.seen_tx_ids: set = set()
+        self.rate_limiter = AuthRateLimiter.from_env()
 
     def health_status(self) -> Tuple[int, Dict[str, Any]]:
         try:
@@ -2313,26 +2562,47 @@ class BackendState:
             return 200, {"ok": True, "truck": truck}
 
 
-def make_handler(state: BackendState):
+def make_handler(state: BackendState, socket_timeout: Optional[float] = None):
     log_requests = os.environ.get("LOG_REQUESTS", "").strip().lower() in ("1", "true", "yes")
+    resolved_timeout = _parse_socket_timeout() if socket_timeout is None else _parse_socket_timeout(str(socket_timeout))
+    trust_proxy_headers = _env_bool("TRUST_PROXY_HEADERS", False)
+    trusted_networks = _parse_trusted_proxies()
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        timeout = resolved_timeout
+
+        def _client_ip(self) -> str:
+            peer_ip = self.client_address[0] if self.client_address else ""
+            hdrs = getattr(self, "headers", None)
+            return extract_client_ip(peer_ip, hdrs, trust_proxy_headers, trusted_networks)
 
         def log_message(self, format: str, *args: Any) -> None:
             if log_requests:
-                sys.stderr.write(f"[HTTP] {self.address_string()} - {format % args}\n")
+                sys.stderr.write(f"[HTTP] {self._client_ip()} - {format % args}\n")
 
-        def _send_json(self, status: int, body: Dict[str, Any], close_conn: bool = False) -> None:
+        def _send_json(
+            self,
+            status: int,
+            body: Dict[str, Any],
+            close_conn: bool = False,
+            headers: Optional[Dict[str, str]] = None,
+        ) -> None:
             raw = json.dumps(body).encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(raw)))
-            if close_conn:
-                self.send_header("Connection", "close")
+            try:
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                if headers:
+                    for k, v in headers.items():
+                        self.send_header(k, v)
+                if close_conn:
+                    self.send_header("Connection", "close")
+                    self.close_connection = True
+                self.end_headers()
+                self.wfile.write(raw)
+            except (BrokenPipeError, ConnectionResetError, TimeoutError, OSError):
                 self.close_connection = True
-            self.end_headers()
-            self.wfile.write(raw)
 
         def _read_json(self) -> Tuple[Optional[Dict[str, Any]], Optional[Tuple[int, str]]]:
             raw_len = self.headers.get("Content-Length", "0")
@@ -2346,7 +2616,12 @@ def make_handler(state: BackendState):
                 return {}, None
             if length > 65536:
                 return None, (413, "Payload too large")
-            raw = self.rfile.read(length)
+            try:
+                raw = self.rfile.read(length)
+            except TimeoutError:
+                return None, (408, "Request timeout")
+            except OSError:
+                return None, (400, "Connection read error")
             try:
                 parsed = json.loads(raw.decode("utf-8"))
             except Exception:
@@ -2383,6 +2658,8 @@ def make_handler(state: BackendState):
         def do_GET(self) -> None:
             try:
                 self._handle_get()
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                self.close_connection = True
             except Exception as exc:
                 sys.stderr.write(f"[BACKEND][ERROR] GET {self.path}: {exc}\n")
                 self._send_json(500, {"ok": False, "error": "Internal server error"}, close_conn=True)
@@ -2445,6 +2722,8 @@ def make_handler(state: BackendState):
         def do_POST(self) -> None:
             try:
                 self._handle_post()
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                self.close_connection = True
             except Exception as exc:
                 sys.stderr.write(f"[BACKEND][ERROR] POST {self.path}: {exc}\n")
                 self._send_json(500, {"ok": False, "error": "Internal server error"}, close_conn=True)
@@ -2452,12 +2731,21 @@ def make_handler(state: BackendState):
         def _handle_post(self) -> None:
             path = urlparse(self.path).path
             body, read_err = self._read_json()
-            if read_err is not None:
-                err_code, err_msg = read_err
-                self._send_json(err_code, {"ok": False, "error": err_msg}, close_conn=(err_code == 413))
+            if err_code := (read_err[0] if read_err is not None else None):
+                err_msg = read_err[1]  # type: ignore[index]
+                self._send_json(err_code, {"ok": False, "error": err_msg}, close_conn=(err_code in (408, 413)))
                 return
             assert body is not None
             if path == "/auth/register":
+                client_ip = self._client_ip()
+                allowed, retry_after = state.rate_limiter.check_register(client_ip)
+                if not allowed:
+                    self._send_json(
+                        429,
+                        {"ok": False, "error": "Too many requests. Please try again later.", "retry_after": retry_after},
+                        headers={"Retry-After": str(retry_after)},
+                    )
+                    return
                 raw_u = body.get("username")
                 raw_p = body.get("password")
                 raw_a = body.get("avatar")
@@ -2472,8 +2760,18 @@ def make_handler(state: BackendState):
             if path == "/auth/login":
                 raw_u = body.get("username")
                 raw_p = body.get("password")
+                uname_str = str(raw_u) if raw_u is not None else ""
+                client_ip = self._client_ip()
+                allowed, retry_after = state.rate_limiter.check_login(client_ip, uname_str)
+                if not allowed:
+                    self._send_json(
+                        429,
+                        {"ok": False, "error": "Too many requests. Please try again later.", "retry_after": retry_after},
+                        headers={"Retry-After": str(retry_after)},
+                    )
+                    return
                 st, res = state.login(
-                    str(raw_u) if raw_u is not None else "",
+                    uname_str,
                     str(raw_p) if raw_p is not None else "",
                 )
                 self._send_json(st, res)
@@ -2581,6 +2879,162 @@ class BackendHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
+    def __init__(self, server_address: Tuple[str, int], RequestHandlerClass: Any, bind_and_activate: bool = True) -> None:
+        self._active_lock = threading.Lock()
+        self._active_requests = 0
+        self._idle_event = threading.Event()
+        self._idle_event.set()
+        super().__init__(server_address, RequestHandlerClass, bind_and_activate=bind_and_activate)
+
+    @property
+    def active_request_count(self) -> int:
+        with self._active_lock:
+            return self._active_requests
+
+    def _increment_active(self) -> None:
+        with self._active_lock:
+            self._active_requests += 1
+            self._idle_event.clear()
+
+    def _decrement_active(self) -> None:
+        with self._active_lock:
+            self._active_requests = max(0, self._active_requests - 1)
+            if self._active_requests == 0:
+                self._idle_event.set()
+
+    def process_request(self, request: Any, client_address: Any) -> None:
+        self._increment_active()
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._decrement_active()
+            raise
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._decrement_active()
+
+    def wait_for_active_requests(self, timeout: Optional[float] = None) -> bool:
+        """Wait until all active request-handler threads finish or timeout expires."""
+        return self._idle_event.wait(timeout=timeout)
+
+
+def _install_signal_handlers(stop_event: threading.Event) -> Dict[int, Any]:
+    """Install SIGINT/SIGTERM handlers that only set stop_event (never call server.shutdown)."""
+    previous: Dict[int, Any] = {}
+    if threading.current_thread() is not threading.main_thread():
+        return previous
+
+    def _handle_signal(_signum: int, _frame: Any) -> None:
+        stop_event.set()
+
+    for sig_name in ("SIGINT", "SIGTERM"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            try:
+                previous[sig] = signal.getsignal(sig)
+                signal.signal(sig, _handle_signal)
+            except (ValueError, OSError):
+                pass
+    return previous
+
+
+def _restore_signal_handlers(previous: Dict[int, Any]) -> None:
+    if threading.current_thread() is not threading.main_thread():
+        return
+    for sig, handler in previous.items():
+        try:
+            signal.signal(sig, handler)
+        except (ValueError, OSError):
+            pass
+
+
+def run_server(
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    data_dir: Optional[Path] = None,
+    *,
+    stop_event: Optional[threading.Event] = None,
+    install_signals: bool = True,
+    socket_timeout: Optional[float] = None,
+    drain_timeout_sec: Optional[float] = None,
+    state_factory: Callable[[Optional[Path]], BackendState] = BackendState,
+    on_ready: Optional[Callable[[BackendHTTPServer, BackendState], None]] = None,
+) -> None:
+    """Run BackendHTTPServer on a dedicated thread with deadlock-free shutdown and DB disposal."""
+    resolved_timeout = _parse_socket_timeout() if socket_timeout is None else _parse_socket_timeout(str(socket_timeout))
+    drain_sec = (
+        float(os.environ.get("SHUTDOWN_DRAIN_TIMEOUT_SEC", str(resolved_timeout + 2.0)))
+        if drain_timeout_sec is None
+        else float(drain_timeout_sec)
+    )
+    drain_sec = max(0.1, drain_sec)
+
+    stop_ev = stop_event or threading.Event()
+    prev_signals = _install_signal_handlers(stop_ev) if install_signals else {}
+
+    state: Optional[BackendState] = None
+    server: Optional[BackendHTTPServer] = None
+    server_thread: Optional[threading.Thread] = None
+    cleaned_up = False
+
+    def _cleanup() -> None:
+        nonlocal cleaned_up
+        if cleaned_up:
+            return
+        cleaned_up = True
+
+        if server is not None:
+            try:
+                server.shutdown()
+            except Exception:
+                pass
+
+        if server_thread is not None and server_thread.is_alive():
+            server_thread.join(timeout=5.0)
+
+        drained = True
+        if server is not None:
+            drained = server.wait_for_active_requests(timeout=drain_sec)
+            try:
+                server.server_close()
+            except Exception:
+                pass
+
+        if state is not None:
+            if drained:
+                try:
+                    state.db.dispose()
+                except Exception:
+                    pass
+            else:
+                remaining = server.active_request_count if server is not None else -1
+                sys.stderr.write(
+                    f"[BACKEND][WARN] Shutdown drain timeout ({drain_sec:.1f}s) expired with "
+                    f"{remaining} active request(s); skipping db.dispose() to avoid disposing active DB sessions.\n"
+                )
+
+    try:
+        state = state_factory(data_dir)
+        server = BackendHTTPServer((host, port), make_handler(state, socket_timeout=resolved_timeout))
+        server_thread = threading.Thread(target=server.serve_forever, name="cargame-http-server", daemon=False)
+        server_thread.start()
+        bound_host, bound_port = server.server_address[0], server.server_address[1]
+        print(f"[BACKEND] Listening on http://{bound_host}:{bound_port} (data={state.data_dir})", flush=True)
+        if on_ready is not None:
+            on_ready(server, state)
+
+        while not stop_ev.wait(timeout=0.5):
+            if not server_thread.is_alive():
+                break
+    except KeyboardInterrupt:
+        stop_ev.set()
+    finally:
+        _cleanup()
+        _restore_signal_handlers(prev_signals)
+
 
 def main() -> None:
     default_host = os.environ.get("HOST", "127.0.0.1").strip() or "127.0.0.1"
@@ -2591,15 +3045,7 @@ def main() -> None:
     parser.add_argument("--data-dir", default=str(DATA_DIR))
     args = parser.parse_args()
 
-    state = BackendState(Path(args.data_dir))
-    server = BackendHTTPServer((args.host, args.port), make_handler(state))
-    print(f"[BACKEND] Listening on http://{args.host}:{args.port} (data={state.data_dir})", flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+    run_server(host=args.host, port=args.port, data_dir=Path(args.data_dir))
 
 
 if __name__ == "__main__":
