@@ -1,0 +1,5685 @@
+{
+  "generated_at_utc": "2026-12-18T07:50:09.661121+00:00",
+  "source_root": "F:/carss",
+  "summary": {
+    "total_cars": 23,
+    "playable_cars": 22,
+    "ai_cars": 1,
+    "playable_tracks": 11,
+    "unregistered_assets": 3,
+    "missing_issues_count": 1,
+    "total_cars_size_bytes": 720177744,
+    "total_tracks_size_bytes": 519806295,
+    "total_unregistered_size_bytes": 170963590,
+    "total_source_assets_size_bytes": 1410947629
+  },
+  "cars": [
+    {
+      "id": "tata_nano",
+      "name": "Tata Nano Street",
+      "category": "standard",
+      "playable": true,
+      "source_folder": "cars/tata_nano",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 364390578,
+        "non_meta_size_bytes": 364225327,
+        "file_count": 271,
+        "entry_model": "tatananorig.glb",
+        "model_size_bytes": 50256020,
+        "glb_files": [
+          {
+            "path": "tata_nano.glb",
+            "size_bytes": 46750268
+          },
+          {
+            "path": "tata_nano_tyre.glb",
+            "size_bytes": 2078200
+          },
+          {
+            "path": "tatananorig.glb",
+            "size_bytes": 50256020
+          }
+        ],
+        "extra_glbs": [
+          "tata_nano.glb",
+          "tata_nano_tyre.glb"
+        ],
+        "textures": [
+          {
+            "path": "tata_nano_0.png",
+            "size_bytes": 395769
+          },
+          {
+            "path": "tata_nano_1.png",
+            "size_bytes": 650200
+          },
+          {
+            "path": "tata_nano_10.png",
+            "size_bytes": 2219189
+          },
+          {
+            "path": "tata_nano_11.png",
+            "size_bytes": 1915896
+          },
+          {
+            "path": "tata_nano_12.png",
+            "size_bytes": 532491
+          },
+          {
+            "path": "tata_nano_13.png",
+            "size_bytes": 1105970
+          },
+          {
+            "path": "tata_nano_14.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_15.png",
+            "size_bytes": 1192695
+          },
+          {
+            "path": "tata_nano_16.png",
+            "size_bytes": 2027546
+          },
+          {
+            "path": "tata_nano_17.png",
+            "size_bytes": 567865
+          },
+          {
+            "path": "tata_nano_18.png",
+            "size_bytes": 1988007
+          },
+          {
+            "path": "tata_nano_19.png",
+            "size_bytes": 265599
+          },
+          {
+            "path": "tata_nano_2.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_20.png",
+            "size_bytes": 1336450
+          },
+          {
+            "path": "tata_nano_21.png",
+            "size_bytes": 424127
+          },
+          {
+            "path": "tata_nano_22.png",
+            "size_bytes": 2495959
+          },
+          {
+            "path": "tata_nano_23.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_24.png",
+            "size_bytes": 286715
+          },
+          {
+            "path": "tata_nano_25.png",
+            "size_bytes": 310121
+          },
+          {
+            "path": "tata_nano_26.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_27.png",
+            "size_bytes": 1133510
+          },
+          {
+            "path": "tata_nano_28.png",
+            "size_bytes": 161201
+          },
+          {
+            "path": "tata_nano_29.png",
+            "size_bytes": 94813
+          },
+          {
+            "path": "tata_nano_3.png",
+            "size_bytes": 1028999
+          },
+          {
+            "path": "tata_nano_4.png",
+            "size_bytes": 424101
+          },
+          {
+            "path": "tata_nano_5.png",
+            "size_bytes": 2469850
+          },
+          {
+            "path": "tata_nano_6.png",
+            "size_bytes": 2154059
+          },
+          {
+            "path": "tata_nano_7.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_8.png",
+            "size_bytes": 2466547
+          },
+          {
+            "path": "tata_nano_9.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_Image_0.png",
+            "size_bytes": 395769
+          },
+          {
+            "path": "tata_nano_Image_1.png",
+            "size_bytes": 650200
+          },
+          {
+            "path": "tata_nano_Image_10.png",
+            "size_bytes": 2219189
+          },
+          {
+            "path": "tata_nano_Image_11.png",
+            "size_bytes": 1915896
+          },
+          {
+            "path": "tata_nano_Image_12.png",
+            "size_bytes": 532491
+          },
+          {
+            "path": "tata_nano_Image_13.png",
+            "size_bytes": 1105970
+          },
+          {
+            "path": "tata_nano_Image_14.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_Image_15.png",
+            "size_bytes": 1192695
+          },
+          {
+            "path": "tata_nano_Image_16.png",
+            "size_bytes": 2027546
+          },
+          {
+            "path": "tata_nano_Image_17.png",
+            "size_bytes": 567865
+          },
+          {
+            "path": "tata_nano_Image_18.png",
+            "size_bytes": 1988007
+          },
+          {
+            "path": "tata_nano_Image_19.png",
+            "size_bytes": 265599
+          },
+          {
+            "path": "tata_nano_Image_2.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_Image_20.png",
+            "size_bytes": 1336450
+          },
+          {
+            "path": "tata_nano_Image_21.png",
+            "size_bytes": 424127
+          },
+          {
+            "path": "tata_nano_Image_22.png",
+            "size_bytes": 2495959
+          },
+          {
+            "path": "tata_nano_Image_23.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_Image_24.png",
+            "size_bytes": 286715
+          },
+          {
+            "path": "tata_nano_Image_25.png",
+            "size_bytes": 310121
+          },
+          {
+            "path": "tata_nano_Image_26.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_Image_27.png",
+            "size_bytes": 1133510
+          },
+          {
+            "path": "tata_nano_Image_28.png",
+            "size_bytes": 161201
+          },
+          {
+            "path": "tata_nano_Image_29.png",
+            "size_bytes": 94813
+          },
+          {
+            "path": "tata_nano_Image_3.png",
+            "size_bytes": 1028999
+          },
+          {
+            "path": "tata_nano_Image_4.png",
+            "size_bytes": 424101
+          },
+          {
+            "path": "tata_nano_Image_5.png",
+            "size_bytes": 2469850
+          },
+          {
+            "path": "tata_nano_Image_6.png",
+            "size_bytes": 2154059
+          },
+          {
+            "path": "tata_nano_Image_7.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_Image_8.png",
+            "size_bytes": 2466547
+          },
+          {
+            "path": "tata_nano_Image_9.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tata_nano_tyre_0.png",
+            "size_bytes": 341320
+          },
+          {
+            "path": "tata_nano_tyre_1.png",
+            "size_bytes": 1221620
+          },
+          {
+            "path": "tata_nano_tyre_2.png",
+            "size_bytes": 224
+          },
+          {
+            "path": "tata_nano_tyre_3.png",
+            "size_bytes": 259604
+          },
+          {
+            "path": "tata_nano_tyre_4.png",
+            "size_bytes": 224
+          },
+          {
+            "path": "tatananorig_Image_11.png",
+            "size_bytes": 1918990
+          },
+          {
+            "path": "tatananorig_Image_16.png",
+            "size_bytes": 2030546
+          },
+          {
+            "path": "tatananorig_Image_19.png",
+            "size_bytes": 270501
+          },
+          {
+            "path": "tatananorig_Image_20.png",
+            "size_bytes": 1353645
+          },
+          {
+            "path": "tatananorig_Image_25.png",
+            "size_bytes": 314730
+          },
+          {
+            "path": "tatananorig_Image_28.png",
+            "size_bytes": 164654
+          },
+          {
+            "path": "tatananorig_Image_29.png",
+            "size_bytes": 97406
+          },
+          {
+            "path": "tatananorig_Image_6.png",
+            "size_bytes": 2174524
+          },
+          {
+            "path": "tatananorig_tata_nano10.png",
+            "size_bytes": 6515
+          },
+          {
+            "path": "tatananorig_tata_nano11.png",
+            "size_bytes": 2500699
+          },
+          {
+            "path": "tatananorig_tata_nano12.png",
+            "size_bytes": 802005
+          },
+          {
+            "path": "tatananorig_tata_nano13.png",
+            "size_bytes": 1303774
+          },
+          {
+            "path": "tatananorig_tata_nano14.png",
+            "size_bytes": 6515
+          },
+          {
+            "path": "tatananorig_tata_nano15.png",
+            "size_bytes": 1334875
+          },
+          {
+            "path": "tatananorig_tata_nano16.png",
+            "size_bytes": 875969
+          },
+          {
+            "path": "tatananorig_tata_nano17.png",
+            "size_bytes": 2348391
+          },
+          {
+            "path": "tatananorig_tata_nano18.png",
+            "size_bytes": 6515
+          },
+          {
+            "path": "tatananorig_tata_nano19.png",
+            "size_bytes": 1177303
+          },
+          {
+            "path": "tatananorig_tata_nano2.png",
+            "size_bytes": 809339
+          },
+          {
+            "path": "tatananorig_tata_nano20.png",
+            "size_bytes": 6515
+          },
+          {
+            "path": "tatananorig_tata_nano21.png",
+            "size_bytes": 1334875
+          },
+          {
+            "path": "tatananorig_tata_nano22.png",
+            "size_bytes": 680132
+          },
+          {
+            "path": "tatananorig_tata_nano23.png",
+            "size_bytes": 2933482
+          },
+          {
+            "path": "tatananorig_tata_nano24.png",
+            "size_bytes": 6517
+          },
+          {
+            "path": "tatananorig_tata_nano25.png",
+            "size_bytes": 459201
+          },
+          {
+            "path": "tatananorig_tata_nano26.png",
+            "size_bytes": 6515
+          },
+          {
+            "path": "tatananorig_tata_nano27.png",
+            "size_bytes": 1352533
+          },
+          {
+            "path": "tatananorig_tata_nano28.png",
+            "size_bytes": 809339
+          },
+          {
+            "path": "tatananorig_tata_nano29.png",
+            "size_bytes": 837431
+          },
+          {
+            "path": "tatananorig_tata_nano3.png",
+            "size_bytes": 837431
+          },
+          {
+            "path": "tatananorig_tata_nano4.png",
+            "size_bytes": 6515
+          },
+          {
+            "path": "tatananorig_tata_nano5.png",
+            "size_bytes": 1177303
+          },
+          {
+            "path": "tatananorig_tata_nano6.png",
+            "size_bytes": 680189
+          },
+          {
+            "path": "tatananorig_tata_nano7.png",
+            "size_bytes": 2903070
+          },
+          {
+            "path": "tatananorig_tata_nano8.png",
+            "size_bytes": 6517
+          },
+          {
+            "path": "tatananorig_tata_nano9.png",
+            "size_bytes": 2902131
+          },
+          {
+            "path": "textures/Image_0.png",
+            "size_bytes": 395769
+          },
+          {
+            "path": "textures/Image_1.png",
+            "size_bytes": 650200
+          },
+          {
+            "path": "textures/Image_10.png",
+            "size_bytes": 2219189
+          },
+          {
+            "path": "textures/Image_11.png",
+            "size_bytes": 1915896
+          },
+          {
+            "path": "textures/Image_12.png",
+            "size_bytes": 532491
+          },
+          {
+            "path": "textures/Image_13.png",
+            "size_bytes": 1105970
+          },
+          {
+            "path": "textures/Image_14.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "textures/Image_15.png",
+            "size_bytes": 1192695
+          },
+          {
+            "path": "textures/Image_16.png",
+            "size_bytes": 2027546
+          },
+          {
+            "path": "textures/Image_17.png",
+            "size_bytes": 567865
+          },
+          {
+            "path": "textures/Image_18.png",
+            "size_bytes": 1988007
+          },
+          {
+            "path": "textures/Image_19.png",
+            "size_bytes": 265599
+          },
+          {
+            "path": "textures/Image_2.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "textures/Image_20.png",
+            "size_bytes": 1336450
+          },
+          {
+            "path": "textures/Image_21.png",
+            "size_bytes": 424127
+          },
+          {
+            "path": "textures/Image_22.png",
+            "size_bytes": 2495959
+          },
+          {
+            "path": "textures/Image_23.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "textures/Image_24.png",
+            "size_bytes": 286715
+          },
+          {
+            "path": "textures/Image_25.png",
+            "size_bytes": 310121
+          },
+          {
+            "path": "textures/Image_26.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "textures/Image_27.png",
+            "size_bytes": 1133510
+          },
+          {
+            "path": "textures/Image_28.png",
+            "size_bytes": 161201
+          },
+          {
+            "path": "textures/Image_29.png",
+            "size_bytes": 94813
+          },
+          {
+            "path": "textures/Image_3.png",
+            "size_bytes": 1028999
+          },
+          {
+            "path": "textures/Image_4.png",
+            "size_bytes": 424101
+          },
+          {
+            "path": "textures/Image_5.png",
+            "size_bytes": 2469850
+          },
+          {
+            "path": "textures/Image_6.png",
+            "size_bytes": 2154059
+          },
+          {
+            "path": "textures/Image_7.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "textures/Image_8.png",
+            "size_bytes": 2466547
+          },
+          {
+            "path": "textures/Image_9.png",
+            "size_bytes": 222
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [
+          {
+            "path": "tata_nano.blend",
+            "size_bytes": 73530073
+          },
+          {
+            "path": "tata_nano.blend1",
+            "size_bytes": 70404149
+          }
+        ],
+        "other_files": [],
+        "meta_files_count": 135,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 36,
+          "images_embedded": 36,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 24,
+          "textures_count": 39,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "maruti_800_ac",
+      "name": "Maruti 800 AC",
+      "category": "standard",
+      "playable": true,
+      "source_folder": "cars/maruti_800_ac",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 44638131,
+        "non_meta_size_bytes": 44610033,
+        "file_count": 54,
+        "entry_model": "maruti_800_ac.glb",
+        "model_size_bytes": 35815192,
+        "glb_files": [
+          {
+            "path": "maruti_800_ac.glb",
+            "size_bytes": 35815192
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "maruti_800_ac_0.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "maruti_800_ac_1.png",
+            "size_bytes": 48116
+          },
+          {
+            "path": "maruti_800_ac_10.png",
+            "size_bytes": 599423
+          },
+          {
+            "path": "maruti_800_ac_11.png",
+            "size_bytes": 479522
+          },
+          {
+            "path": "maruti_800_ac_12.png",
+            "size_bytes": 376333
+          },
+          {
+            "path": "maruti_800_ac_13.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "maruti_800_ac_14.png",
+            "size_bytes": 1149481
+          },
+          {
+            "path": "maruti_800_ac_15.png",
+            "size_bytes": 77004
+          },
+          {
+            "path": "maruti_800_ac_16.png",
+            "size_bytes": 1445946
+          },
+          {
+            "path": "maruti_800_ac_17.png",
+            "size_bytes": 201791
+          },
+          {
+            "path": "maruti_800_ac_18.png",
+            "size_bytes": 1149481
+          },
+          {
+            "path": "maruti_800_ac_19.png",
+            "size_bytes": 479522
+          },
+          {
+            "path": "maruti_800_ac_2.png",
+            "size_bytes": 605
+          },
+          {
+            "path": "maruti_800_ac_20.png",
+            "size_bytes": 48116
+          },
+          {
+            "path": "maruti_800_ac_21.png",
+            "size_bytes": 126
+          },
+          {
+            "path": "maruti_800_ac_22.png",
+            "size_bytes": 1019597
+          },
+          {
+            "path": "maruti_800_ac_23.png",
+            "size_bytes": 48116
+          },
+          {
+            "path": "maruti_800_ac_24.png",
+            "size_bytes": 164302
+          },
+          {
+            "path": "maruti_800_ac_25.png",
+            "size_bytes": 342722
+          },
+          {
+            "path": "maruti_800_ac_3.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "maruti_800_ac_4.png",
+            "size_bytes": 919
+          },
+          {
+            "path": "maruti_800_ac_5.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "maruti_800_ac_6.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "maruti_800_ac_7.png",
+            "size_bytes": 48116
+          },
+          {
+            "path": "maruti_800_ac_8.png",
+            "size_bytes": 126
+          },
+          {
+            "path": "maruti_800_ac_9.png",
+            "size_bytes": 1114814
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 27,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 26,
+          "images_embedded": 26,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 34,
+          "textures_count": 26,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "suzuki_s_presso",
+      "name": "Suzuki S-Presso",
+      "category": "standard",
+      "playable": true,
+      "source_folder": "cars/suzuki_s_presso",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 22260494,
+        "non_meta_size_bytes": 22256189,
+        "file_count": 8,
+        "entry_model": "suzuki_s-presso.glb",
+        "model_size_bytes": 21032356,
+        "glb_files": [
+          {
+            "path": "suzuki_s-presso.glb",
+            "size_bytes": 21032356
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "suzuki_s-presso_0.jpg",
+            "size_bytes": 1820
+          },
+          {
+            "path": "suzuki_s-presso_1.png",
+            "size_bytes": 1221922
+          },
+          {
+            "path": "suzuki_s-presso_2.png",
+            "size_bytes": 91
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 4,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 3,
+          "images_embedded": 3,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 9,
+          "textures_count": 3,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "tata_tiago",
+      "name": "Tata Tiago",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/tata_tiago",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 21629625,
+        "non_meta_size_bytes": 21608219,
+        "file_count": 34,
+        "entry_model": "tata_tiago.glb",
+        "model_size_bytes": 19904748,
+        "glb_files": [
+          {
+            "path": "tata_tiago.glb",
+            "size_bytes": 19904748
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "tata_tiago_0.png",
+            "size_bytes": 97
+          },
+          {
+            "path": "tata_tiago_1.png",
+            "size_bytes": 149
+          },
+          {
+            "path": "tata_tiago_10.png",
+            "size_bytes": 88
+          },
+          {
+            "path": "tata_tiago_11.png",
+            "size_bytes": 284209
+          },
+          {
+            "path": "tata_tiago_12.png",
+            "size_bytes": 370
+          },
+          {
+            "path": "tata_tiago_13.png",
+            "size_bytes": 122521
+          },
+          {
+            "path": "tata_tiago_14.png",
+            "size_bytes": 192732
+          },
+          {
+            "path": "tata_tiago_15.png",
+            "size_bytes": 1139
+          },
+          {
+            "path": "tata_tiago_2.png",
+            "size_bytes": 94
+          },
+          {
+            "path": "tata_tiago_3.png",
+            "size_bytes": 117414
+          },
+          {
+            "path": "tata_tiago_4.png",
+            "size_bytes": 158285
+          },
+          {
+            "path": "tata_tiago_5.png",
+            "size_bytes": 199432
+          },
+          {
+            "path": "tata_tiago_6.png",
+            "size_bytes": 285657
+          },
+          {
+            "path": "tata_tiago_7.png",
+            "size_bytes": 97
+          },
+          {
+            "path": "tata_tiago_8.png",
+            "size_bytes": 341090
+          },
+          {
+            "path": "tata_tiago_9.png",
+            "size_bytes": 97
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 17,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 16,
+          "images_embedded": 16,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 29,
+          "textures_count": 16,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "toyota_yaris_sedan",
+      "name": "Toyota Yaris Sedan",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/toyota_yaris_sedan",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 21057991,
+        "non_meta_size_bytes": 21046296,
+        "file_count": 18,
+        "entry_model": "toyota_yaris_sedan.glb",
+        "model_size_bytes": 17769848,
+        "glb_files": [
+          {
+            "path": "toyota_yaris_sedan.glb",
+            "size_bytes": 17769848
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "toyota_yaris_sedan_0.png",
+            "size_bytes": 324209
+          },
+          {
+            "path": "toyota_yaris_sedan_1.png",
+            "size_bytes": 147842
+          },
+          {
+            "path": "toyota_yaris_sedan_2.png",
+            "size_bytes": 525117
+          },
+          {
+            "path": "toyota_yaris_sedan_3.png",
+            "size_bytes": 74
+          },
+          {
+            "path": "toyota_yaris_sedan_4.png",
+            "size_bytes": 539328
+          },
+          {
+            "path": "toyota_yaris_sedan_5.png",
+            "size_bytes": 510099
+          },
+          {
+            "path": "toyota_yaris_sedan_6.png",
+            "size_bytes": 224430
+          },
+          {
+            "path": "toyota_yaris_sedan_7.png",
+            "size_bytes": 1005349
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 9,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 8,
+          "images_embedded": 8,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 47,
+          "textures_count": 8,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2005_bmw_m3_e46_gtr_nfs_most_wanted",
+      "name": "2005 BMW M3 E46 GTR",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2005_bmw_m3_e46_gtr_nfs_most_wanted",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 8079780,
+        "non_meta_size_bytes": 8039963,
+        "file_count": 70,
+        "entry_model": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb",
+        "model_size_bytes": 6027012,
+        "glb_files": [
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb",
+            "size_bytes": 6027012
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_0.png",
+            "size_bytes": 1087
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_1.png",
+            "size_bytes": 244
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_10.png",
+            "size_bytes": 329
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_11.png",
+            "size_bytes": 7795
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_12.png",
+            "size_bytes": 18650
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_13.png",
+            "size_bytes": 1485
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_14.png",
+            "size_bytes": 61751
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_15.png",
+            "size_bytes": 16329
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_16.png",
+            "size_bytes": 375
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_17.png",
+            "size_bytes": 60834
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_18.png",
+            "size_bytes": 27517
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_19.png",
+            "size_bytes": 973
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_2.png",
+            "size_bytes": 46930
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_20.png",
+            "size_bytes": 75354
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_21.png",
+            "size_bytes": 10919
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_22.png",
+            "size_bytes": 82
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_23.png",
+            "size_bytes": 22417
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_24.png",
+            "size_bytes": 249194
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_25.png",
+            "size_bytes": 1398
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_26.png",
+            "size_bytes": 267541
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_27.png",
+            "size_bytes": 146544
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_28.png",
+            "size_bytes": 757
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_29.png",
+            "size_bytes": 15555
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_3.png",
+            "size_bytes": 1594
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_30.png",
+            "size_bytes": 99992
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_31.png",
+            "size_bytes": 13069
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_32.png",
+            "size_bytes": 18173
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_33.png",
+            "size_bytes": 358839
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_4.png",
+            "size_bytes": 94987
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_5.png",
+            "size_bytes": 249406
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_6.png",
+            "size_bytes": 118622
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_7.png",
+            "size_bytes": 6763
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_8.png",
+            "size_bytes": 5481
+          },
+          {
+            "path": "2005_bmw_m3_e46_gtr_-_nfs_most_wanted_9.png",
+            "size_bytes": 11965
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 35,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 34,
+          "images_embedded": 34,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 14,
+          "textures_count": 34,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2012_mercedes_benz_ener_g_force_concept",
+      "name": "Mercedes Ener-G-Force",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2012_mercedes_benz_ener_g_force_concept",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 5085489,
+        "non_meta_size_bytes": 5062537,
+        "file_count": 40,
+        "entry_model": "2012_mercedes-benz_ener-g-force_concept.glb",
+        "model_size_bytes": 3689936,
+        "glb_files": [
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept.glb",
+            "size_bytes": 3689936
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_0.png",
+            "size_bytes": 358960
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_1.png",
+            "size_bytes": 47360
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_10.png",
+            "size_bytes": 561
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_11.png",
+            "size_bytes": 108914
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_12.png",
+            "size_bytes": 1098
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_13.png",
+            "size_bytes": 1743
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_14.png",
+            "size_bytes": 815
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_15.png",
+            "size_bytes": 33793
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_16.png",
+            "size_bytes": 586577
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_17.png",
+            "size_bytes": 26641
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_18.png",
+            "size_bytes": 350
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_2.png",
+            "size_bytes": 10087
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_3.png",
+            "size_bytes": 27298
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_4.png",
+            "size_bytes": 91438
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_5.png",
+            "size_bytes": 33607
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_6.png",
+            "size_bytes": 7652
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_7.png",
+            "size_bytes": 3981
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_8.png",
+            "size_bytes": 31136
+          },
+          {
+            "path": "2012_mercedes-benz_ener-g-force_concept_9.png",
+            "size_bytes": 590
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 20,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 19,
+          "images_embedded": 19,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 18,
+          "textures_count": 19,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2015_porsche_cayman_gt4",
+      "name": "Porsche Cayman GT4",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2015_porsche_cayman_gt4",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 4745586,
+        "non_meta_size_bytes": 4722711,
+        "file_count": 42,
+        "entry_model": "2015_porsche_cayman_gt4.glb",
+        "model_size_bytes": 2326308,
+        "glb_files": [
+          {
+            "path": "2015_porsche_cayman_gt4.glb",
+            "size_bytes": 2326308
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2015_porsche_cayman_gt4_2015_firemonkeys_eagle_badges.png",
+            "size_bytes": 397900
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_2015_firemonkeys_eagle_cab.png",
+            "size_bytes": 77557
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_2015_firemonkeys_eagle_ext_yellow.png",
+            "size_bytes": 260194
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_2015_firemonkeys_eagle_lights.png",
+            "size_bytes": 168234
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_2015_firemonkeys_eagle_misc.png",
+            "size_bytes": 42905
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_2015_firemonkeys_eagle_wheel.png",
+            "size_bytes": 31443
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_car_chassis.png",
+            "size_bytes": 128887
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_car_rotor_03.png",
+            "size_bytes": 37713
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_car_tyre_tread.png",
+            "size_bytes": 49465
+          },
+          {
+            "path": "2015_porsche_cayman_gt4_car_windows.png",
+            "size_bytes": 3535
+          },
+          {
+            "path": "textures/2015_firemonkeys_eagle_badges.etc_7.png",
+            "size_bytes": 412013
+          },
+          {
+            "path": "textures/2015_firemonkeys_eagle_cab.etc_8.png",
+            "size_bytes": 79230
+          },
+          {
+            "path": "textures/2015_firemonkeys_eagle_ext_yellow.etc_4.png",
+            "size_bytes": 272469
+          },
+          {
+            "path": "textures/2015_firemonkeys_eagle_lights.etc_6.png",
+            "size_bytes": 182667
+          },
+          {
+            "path": "textures/2015_firemonkeys_eagle_misc.etc_2.png",
+            "size_bytes": 44852
+          },
+          {
+            "path": "textures/2015_firemonkeys_eagle_wheel.etc_3.png",
+            "size_bytes": 33702
+          },
+          {
+            "path": "textures/car_chassis.etc_9.png",
+            "size_bytes": 89685
+          },
+          {
+            "path": "textures/car_rotor_03.etc_1.png",
+            "size_bytes": 30257
+          },
+          {
+            "path": "textures/car_tyre_tread.etc_0.png",
+            "size_bytes": 51098
+          },
+          {
+            "path": "textures/car_windows.etc_5.png",
+            "size_bytes": 2597
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 21,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 10,
+          "images_embedded": 10,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 10,
+          "textures_count": 10,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2018_audi_r8_gt4",
+      "name": "Audi R8 GT4",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2018_audi_r8_gt4",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 4307328,
+        "non_meta_size_bytes": 4294659,
+        "file_count": 24,
+        "entry_model": "2018_audi_r8_gt4.glb",
+        "model_size_bytes": 3472628,
+        "glb_files": [
+          {
+            "path": "2018_audi_r8_gt4.glb",
+            "size_bytes": 3472628
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2018_audi_r8_gt4_0.png",
+            "size_bytes": 74434
+          },
+          {
+            "path": "2018_audi_r8_gt4_1.png",
+            "size_bytes": 30856
+          },
+          {
+            "path": "2018_audi_r8_gt4_10.png",
+            "size_bytes": 85471
+          },
+          {
+            "path": "2018_audi_r8_gt4_2.png",
+            "size_bytes": 73217
+          },
+          {
+            "path": "2018_audi_r8_gt4_3.png",
+            "size_bytes": 22429
+          },
+          {
+            "path": "2018_audi_r8_gt4_4.png",
+            "size_bytes": 60593
+          },
+          {
+            "path": "2018_audi_r8_gt4_5.png",
+            "size_bytes": 330560
+          },
+          {
+            "path": "2018_audi_r8_gt4_6.png",
+            "size_bytes": 47886
+          },
+          {
+            "path": "2018_audi_r8_gt4_7.png",
+            "size_bytes": 92784
+          },
+          {
+            "path": "2018_audi_r8_gt4_8.png",
+            "size_bytes": 2432
+          },
+          {
+            "path": "2018_audi_r8_gt4_9.png",
+            "size_bytes": 1369
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 12,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 11,
+          "images_embedded": 11,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 52,
+          "textures_count": 11,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2019_volkswagen_golf_r",
+      "name": "Volkswagen Golf R",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2019_volkswagen_golf_r",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 20612043,
+        "non_meta_size_bytes": 20581813,
+        "file_count": 56,
+        "entry_model": "2019_volkswagen_golf_r.glb",
+        "model_size_bytes": 18472484,
+        "glb_files": [
+          {
+            "path": "2019_volkswagen_golf_r.glb",
+            "size_bytes": 18472484
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2019_volkswagen_golf_r_0.png",
+            "size_bytes": 81927
+          },
+          {
+            "path": "2019_volkswagen_golf_r_1.png",
+            "size_bytes": 84762
+          },
+          {
+            "path": "2019_volkswagen_golf_r_10.png",
+            "size_bytes": 4888
+          },
+          {
+            "path": "2019_volkswagen_golf_r_11.png",
+            "size_bytes": 113381
+          },
+          {
+            "path": "2019_volkswagen_golf_r_12.png",
+            "size_bytes": 8689
+          },
+          {
+            "path": "2019_volkswagen_golf_r_13.png",
+            "size_bytes": 79664
+          },
+          {
+            "path": "2019_volkswagen_golf_r_14.png",
+            "size_bytes": 7428
+          },
+          {
+            "path": "2019_volkswagen_golf_r_15.png",
+            "size_bytes": 150613
+          },
+          {
+            "path": "2019_volkswagen_golf_r_16.png",
+            "size_bytes": 127801
+          },
+          {
+            "path": "2019_volkswagen_golf_r_17.png",
+            "size_bytes": 32185
+          },
+          {
+            "path": "2019_volkswagen_golf_r_18.png",
+            "size_bytes": 81927
+          },
+          {
+            "path": "2019_volkswagen_golf_r_19.png",
+            "size_bytes": 729
+          },
+          {
+            "path": "2019_volkswagen_golf_r_2.png",
+            "size_bytes": 202039
+          },
+          {
+            "path": "2019_volkswagen_golf_r_20.png",
+            "size_bytes": 3227
+          },
+          {
+            "path": "2019_volkswagen_golf_r_21.png",
+            "size_bytes": 757
+          },
+          {
+            "path": "2019_volkswagen_golf_r_22.png",
+            "size_bytes": 15555
+          },
+          {
+            "path": "2019_volkswagen_golf_r_23.png",
+            "size_bytes": 16885
+          },
+          {
+            "path": "2019_volkswagen_golf_r_24.png",
+            "size_bytes": 185132
+          },
+          {
+            "path": "2019_volkswagen_golf_r_25.png",
+            "size_bytes": 30933
+          },
+          {
+            "path": "2019_volkswagen_golf_r_26.png",
+            "size_bytes": 103206
+          },
+          {
+            "path": "2019_volkswagen_golf_r_3.png",
+            "size_bytes": 198568
+          },
+          {
+            "path": "2019_volkswagen_golf_r_4.png",
+            "size_bytes": 92619
+          },
+          {
+            "path": "2019_volkswagen_golf_r_5.png",
+            "size_bytes": 92619
+          },
+          {
+            "path": "2019_volkswagen_golf_r_6.png",
+            "size_bytes": 13629
+          },
+          {
+            "path": "2019_volkswagen_golf_r_7.png",
+            "size_bytes": 126
+          },
+          {
+            "path": "2019_volkswagen_golf_r_8.png",
+            "size_bytes": 236788
+          },
+          {
+            "path": "2019_volkswagen_golf_r_9.png",
+            "size_bytes": 143252
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 28,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 27,
+          "images_embedded": 27,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 21,
+          "textures_count": 27,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2021_ford_bronco_2_door",
+      "name": "Ford Bronco 2-Door",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2021_ford_bronco_2_door",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 9869733,
+        "non_meta_size_bytes": 9848063,
+        "file_count": 40,
+        "entry_model": "2021_ford_bronco_2-door.glb",
+        "model_size_bytes": 8869308,
+        "glb_files": [
+          {
+            "path": "2021_ford_bronco_2-door.glb",
+            "size_bytes": 8869308
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2021_ford_bronco_2-door_0.png",
+            "size_bytes": 13298
+          },
+          {
+            "path": "2021_ford_bronco_2-door_1.png",
+            "size_bytes": 7241
+          },
+          {
+            "path": "2021_ford_bronco_2-door_10.png",
+            "size_bytes": 67682
+          },
+          {
+            "path": "2021_ford_bronco_2-door_11.png",
+            "size_bytes": 3283
+          },
+          {
+            "path": "2021_ford_bronco_2-door_12.png",
+            "size_bytes": 3795
+          },
+          {
+            "path": "2021_ford_bronco_2-door_13.png",
+            "size_bytes": 104593
+          },
+          {
+            "path": "2021_ford_bronco_2-door_14.png",
+            "size_bytes": 5409
+          },
+          {
+            "path": "2021_ford_bronco_2-door_15.png",
+            "size_bytes": 60957
+          },
+          {
+            "path": "2021_ford_bronco_2-door_16.png",
+            "size_bytes": 93655
+          },
+          {
+            "path": "2021_ford_bronco_2-door_17.png",
+            "size_bytes": 28826
+          },
+          {
+            "path": "2021_ford_bronco_2-door_18.png",
+            "size_bytes": 31593
+          },
+          {
+            "path": "2021_ford_bronco_2-door_2.png",
+            "size_bytes": 119648
+          },
+          {
+            "path": "2021_ford_bronco_2-door_3.png",
+            "size_bytes": 81507
+          },
+          {
+            "path": "2021_ford_bronco_2-door_4.png",
+            "size_bytes": 1816
+          },
+          {
+            "path": "2021_ford_bronco_2-door_5.png",
+            "size_bytes": 58955
+          },
+          {
+            "path": "2021_ford_bronco_2-door_6.png",
+            "size_bytes": 28457
+          },
+          {
+            "path": "2021_ford_bronco_2-door_7.png",
+            "size_bytes": 249288
+          },
+          {
+            "path": "2021_ford_bronco_2-door_8.png",
+            "size_bytes": 14786
+          },
+          {
+            "path": "2021_ford_bronco_2-door_9.png",
+            "size_bytes": 3966
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 20,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 19,
+          "images_embedded": 19,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 41,
+          "textures_count": 19,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2021_lexus_bev_sport_concept",
+      "name": "Lexus BEV Sport Concept",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2021_lexus_bev_sport_concept",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 9537468,
+        "non_meta_size_bytes": 9520916,
+        "file_count": 30,
+        "entry_model": "2021_lexus_bev_sport_concept.glb",
+        "model_size_bytes": 6570700,
+        "glb_files": [
+          {
+            "path": "2021_lexus_bev_sport_concept.glb",
+            "size_bytes": 6570700
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2021_lexus_bev_sport_concept_0.png",
+            "size_bytes": 42261
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_1.png",
+            "size_bytes": 36347
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_10.png",
+            "size_bytes": 83885
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_11.png",
+            "size_bytes": 233461
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_12.png",
+            "size_bytes": 465617
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_13.png",
+            "size_bytes": 278428
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_2.png",
+            "size_bytes": 575443
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_3.png",
+            "size_bytes": 749077
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_4.png",
+            "size_bytes": 6261
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_5.png",
+            "size_bytes": 362929
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_6.png",
+            "size_bytes": 19103
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_7.png",
+            "size_bytes": 38690
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_8.png",
+            "size_bytes": 28946
+          },
+          {
+            "path": "2021_lexus_bev_sport_concept_9.png",
+            "size_bytes": 29768
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 15,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 14,
+          "images_embedded": 14,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 15,
+          "textures_count": 14,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2021_volkswagen_tharu_280_tsi",
+      "name": "Volkswagen Tharu",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2021_volkswagen_tharu_280_tsi",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 18810881,
+        "non_meta_size_bytes": 18794269,
+        "file_count": 30,
+        "entry_model": "2021_volkswagen_tharu_280_tsi.glb",
+        "model_size_bytes": 13551616,
+        "glb_files": [
+          {
+            "path": "2021_volkswagen_tharu_280_tsi.glb",
+            "size_bytes": 13551616
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_0.png",
+            "size_bytes": 325742
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_1.jpg",
+            "size_bytes": 493259
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_10.jpg",
+            "size_bytes": 345713
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_11.jpg",
+            "size_bytes": 364764
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_12.png",
+            "size_bytes": 327584
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_13.jpg",
+            "size_bytes": 291365
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_2.png",
+            "size_bytes": 456282
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_3.jpg",
+            "size_bytes": 493259
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_4.jpg",
+            "size_bytes": 339677
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_5.jpg",
+            "size_bytes": 698304
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_6.jpg",
+            "size_bytes": 233461
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_7.jpg",
+            "size_bytes": 307264
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_8.jpg",
+            "size_bytes": 266353
+          },
+          {
+            "path": "2021_volkswagen_tharu_280_tsi_9.jpg",
+            "size_bytes": 299626
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 15,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 14,
+          "images_embedded": 14,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 19,
+          "textures_count": 14,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "2022_mercedes_benz_amg_sl63",
+      "name": "Mercedes AMG SL63",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/2022_mercedes_benz_amg_sl63",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 19945903,
+        "non_meta_size_bytes": 19925010,
+        "file_count": 38,
+        "entry_model": "2022_mercedes-benz_amg_sl63.glb",
+        "model_size_bytes": 17334424,
+        "glb_files": [
+          {
+            "path": "2022_mercedes-benz_amg_sl63.glb",
+            "size_bytes": 17334424
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "2022_mercedes-benz_amg_sl63_0.png",
+            "size_bytes": 121083
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_1.png",
+            "size_bytes": 53802
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_10.png",
+            "size_bytes": 1870
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_11.png",
+            "size_bytes": 19411
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_12.png",
+            "size_bytes": 660439
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_13.png",
+            "size_bytes": 91
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_14.png",
+            "size_bytes": 84
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_15.png",
+            "size_bytes": 84
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_16.png",
+            "size_bytes": 101
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_17.png",
+            "size_bytes": 124988
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_2.png",
+            "size_bytes": 252002
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_3.png",
+            "size_bytes": 363148
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_4.png",
+            "size_bytes": 121094
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_5.png",
+            "size_bytes": 177050
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_6.png",
+            "size_bytes": 91
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_7.png",
+            "size_bytes": 132195
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_8.png",
+            "size_bytes": 37478
+          },
+          {
+            "path": "2022_mercedes-benz_amg_sl63_9.png",
+            "size_bytes": 525575
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 19,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 18,
+          "images_embedded": 18,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 29,
+          "textures_count": 18,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "bmw_m4_modified_widebody",
+      "name": "BMW M4 Modified Widebody",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/bmw_m4_modified_widebody",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 23690037,
+        "non_meta_size_bytes": 23670462,
+        "file_count": 36,
+        "entry_model": "bmw_m4_modified_widebody.glb",
+        "model_size_bytes": 22396504,
+        "glb_files": [
+          {
+            "path": "bmw_m4_modified_widebody.glb",
+            "size_bytes": 22396504
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "bmw_m4_modified_widebody_0.png",
+            "size_bytes": 122540
+          },
+          {
+            "path": "bmw_m4_modified_widebody_1.png",
+            "size_bytes": 150084
+          },
+          {
+            "path": "bmw_m4_modified_widebody_10.png",
+            "size_bytes": 3882
+          },
+          {
+            "path": "bmw_m4_modified_widebody_11.png",
+            "size_bytes": 1939
+          },
+          {
+            "path": "bmw_m4_modified_widebody_12.png",
+            "size_bytes": 2369
+          },
+          {
+            "path": "bmw_m4_modified_widebody_13.png",
+            "size_bytes": 58314
+          },
+          {
+            "path": "bmw_m4_modified_widebody_14.png",
+            "size_bytes": 33253
+          },
+          {
+            "path": "bmw_m4_modified_widebody_15.png",
+            "size_bytes": 147140
+          },
+          {
+            "path": "bmw_m4_modified_widebody_16.png",
+            "size_bytes": 13337
+          },
+          {
+            "path": "bmw_m4_modified_widebody_2.png",
+            "size_bytes": 2809
+          },
+          {
+            "path": "bmw_m4_modified_widebody_3.png",
+            "size_bytes": 754
+          },
+          {
+            "path": "bmw_m4_modified_widebody_4.png",
+            "size_bytes": 13497
+          },
+          {
+            "path": "bmw_m4_modified_widebody_5.png",
+            "size_bytes": 13746
+          },
+          {
+            "path": "bmw_m4_modified_widebody_6.png",
+            "size_bytes": 301321
+          },
+          {
+            "path": "bmw_m4_modified_widebody_7.png",
+            "size_bytes": 168761
+          },
+          {
+            "path": "bmw_m4_modified_widebody_8.png",
+            "size_bytes": 142341
+          },
+          {
+            "path": "bmw_m4_modified_widebody_9.png",
+            "size_bytes": 97871
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 18,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 17,
+          "images_embedded": 17,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 29,
+          "textures_count": 17,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "bugatti_veyron_16_4_super_sport_lowpoly",
+      "name": "Bugatti Veyron",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/bugatti_veyron_16_4_super_sport_lowpoly",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 10502893,
+        "non_meta_size_bytes": 10498476,
+        "file_count": 8,
+        "entry_model": "bugatti_veyron_16.4_super_sport_-_lowpoly.glb",
+        "model_size_bytes": 6828384,
+        "glb_files": [
+          {
+            "path": "bugatti_veyron_16.4_super_sport_-_lowpoly.glb",
+            "size_bytes": 6828384
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "bugatti_veyron_16_0.png",
+            "size_bytes": 1137477
+          },
+          {
+            "path": "bugatti_veyron_16_1.png",
+            "size_bytes": 756294
+          },
+          {
+            "path": "bugatti_veyron_16_2.png",
+            "size_bytes": 1776321
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 4,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 3,
+          "images_embedded": 3,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 9,
+          "textures_count": 3,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "ferrari_gtc4_lusso",
+      "name": "Ferrari GTC4 Lusso",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/ferrari_gtc4_lusso",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 19713054,
+        "non_meta_size_bytes": 19632215,
+        "file_count": 152,
+        "entry_model": "ferrari_gtc4_lusso.glb",
+        "model_size_bytes": 14480208,
+        "glb_files": [
+          {
+            "path": "ferrari_gtc4_lusso.glb",
+            "size_bytes": 14480208
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "ferrari_gtc4_lusso_0.png",
+            "size_bytes": 272374
+          },
+          {
+            "path": "ferrari_gtc4_lusso_1.png",
+            "size_bytes": 52893
+          },
+          {
+            "path": "ferrari_gtc4_lusso_10.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_11.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_12.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_13.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_14.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_15.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_16.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_17.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "ferrari_gtc4_lusso_18.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_19.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "ferrari_gtc4_lusso_2.png",
+            "size_bytes": 52893
+          },
+          {
+            "path": "ferrari_gtc4_lusso_20.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_21.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "ferrari_gtc4_lusso_22.png",
+            "size_bytes": 1312
+          },
+          {
+            "path": "ferrari_gtc4_lusso_23.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_24.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "ferrari_gtc4_lusso_25.png",
+            "size_bytes": 1312
+          },
+          {
+            "path": "ferrari_gtc4_lusso_26.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "ferrari_gtc4_lusso_27.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "ferrari_gtc4_lusso_28.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_29.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_3.png",
+            "size_bytes": 52893
+          },
+          {
+            "path": "ferrari_gtc4_lusso_30.png",
+            "size_bytes": 36873
+          },
+          {
+            "path": "ferrari_gtc4_lusso_31.png",
+            "size_bytes": 36873
+          },
+          {
+            "path": "ferrari_gtc4_lusso_32.png",
+            "size_bytes": 36873
+          },
+          {
+            "path": "ferrari_gtc4_lusso_33.png",
+            "size_bytes": 31521
+          },
+          {
+            "path": "ferrari_gtc4_lusso_34.png",
+            "size_bytes": 2542
+          },
+          {
+            "path": "ferrari_gtc4_lusso_35.png",
+            "size_bytes": 1334
+          },
+          {
+            "path": "ferrari_gtc4_lusso_36.png",
+            "size_bytes": 1334
+          },
+          {
+            "path": "ferrari_gtc4_lusso_37.png",
+            "size_bytes": 1423
+          },
+          {
+            "path": "ferrari_gtc4_lusso_38.png",
+            "size_bytes": 2412
+          },
+          {
+            "path": "ferrari_gtc4_lusso_39.png",
+            "size_bytes": 1007
+          },
+          {
+            "path": "ferrari_gtc4_lusso_4.png",
+            "size_bytes": 52893
+          },
+          {
+            "path": "ferrari_gtc4_lusso_40.png",
+            "size_bytes": 1908
+          },
+          {
+            "path": "ferrari_gtc4_lusso_41.png",
+            "size_bytes": 224879
+          },
+          {
+            "path": "ferrari_gtc4_lusso_42.png",
+            "size_bytes": 155776
+          },
+          {
+            "path": "ferrari_gtc4_lusso_43.png",
+            "size_bytes": 31498
+          },
+          {
+            "path": "ferrari_gtc4_lusso_44.png",
+            "size_bytes": 155776
+          },
+          {
+            "path": "ferrari_gtc4_lusso_45.png",
+            "size_bytes": 91866
+          },
+          {
+            "path": "ferrari_gtc4_lusso_46.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_47.png",
+            "size_bytes": 91866
+          },
+          {
+            "path": "ferrari_gtc4_lusso_48.png",
+            "size_bytes": 91866
+          },
+          {
+            "path": "ferrari_gtc4_lusso_49.png",
+            "size_bytes": 91866
+          },
+          {
+            "path": "ferrari_gtc4_lusso_5.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_50.png",
+            "size_bytes": 91866
+          },
+          {
+            "path": "ferrari_gtc4_lusso_51.png",
+            "size_bytes": 155776
+          },
+          {
+            "path": "ferrari_gtc4_lusso_52.png",
+            "size_bytes": 152170
+          },
+          {
+            "path": "ferrari_gtc4_lusso_53.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_54.png",
+            "size_bytes": 91866
+          },
+          {
+            "path": "ferrari_gtc4_lusso_55.png",
+            "size_bytes": 219
+          },
+          {
+            "path": "ferrari_gtc4_lusso_56.png",
+            "size_bytes": 89876
+          },
+          {
+            "path": "ferrari_gtc4_lusso_57.png",
+            "size_bytes": 152170
+          },
+          {
+            "path": "ferrari_gtc4_lusso_58.png",
+            "size_bytes": 152170
+          },
+          {
+            "path": "ferrari_gtc4_lusso_59.png",
+            "size_bytes": 152170
+          },
+          {
+            "path": "ferrari_gtc4_lusso_6.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_60.png",
+            "size_bytes": 152170
+          },
+          {
+            "path": "ferrari_gtc4_lusso_61.png",
+            "size_bytes": 152170
+          },
+          {
+            "path": "ferrari_gtc4_lusso_62.png",
+            "size_bytes": 152170
+          },
+          {
+            "path": "ferrari_gtc4_lusso_63.png",
+            "size_bytes": 92492
+          },
+          {
+            "path": "ferrari_gtc4_lusso_64.png",
+            "size_bytes": 155776
+          },
+          {
+            "path": "ferrari_gtc4_lusso_65.png",
+            "size_bytes": 112423
+          },
+          {
+            "path": "ferrari_gtc4_lusso_66.png",
+            "size_bytes": 112423
+          },
+          {
+            "path": "ferrari_gtc4_lusso_67.png",
+            "size_bytes": 219
+          },
+          {
+            "path": "ferrari_gtc4_lusso_68.png",
+            "size_bytes": 116371
+          },
+          {
+            "path": "ferrari_gtc4_lusso_69.png",
+            "size_bytes": 158757
+          },
+          {
+            "path": "ferrari_gtc4_lusso_7.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_70.png",
+            "size_bytes": 199573
+          },
+          {
+            "path": "ferrari_gtc4_lusso_71.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_72.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_73.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "ferrari_gtc4_lusso_74.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "ferrari_gtc4_lusso_8.png",
+            "size_bytes": 113167
+          },
+          {
+            "path": "ferrari_gtc4_lusso_9.png",
+            "size_bytes": 113167
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 76,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 75,
+          "images_embedded": 75,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 88,
+          "textures_count": 75,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "jaguar_c_x75_concept_2013_www_vecarz_com",
+      "name": "Jaguar C-X75",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/jaguar_c_x75_concept_2013_www_vecarz_com",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 14937898,
+        "non_meta_size_bytes": 14907033,
+        "file_count": 54,
+        "entry_model": "jaguar_c-x75_concept_2013__www.vecarz.com.glb",
+        "model_size_bytes": 14073064,
+        "glb_files": [
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz.com.glb",
+            "size_bytes": 14073064
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_0.png",
+            "size_bytes": 56954
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_1.png",
+            "size_bytes": 46965
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_10.png",
+            "size_bytes": 1982
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_11.png",
+            "size_bytes": 36051
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_12.png",
+            "size_bytes": 68806
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_13.png",
+            "size_bytes": 178097
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_14.png",
+            "size_bytes": 6302
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_15.png",
+            "size_bytes": 2662
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_16.png",
+            "size_bytes": 1845
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_17.png",
+            "size_bytes": 512
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_18.png",
+            "size_bytes": 1741
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_19.png",
+            "size_bytes": 757
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_2.png",
+            "size_bytes": 112971
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_20.png",
+            "size_bytes": 15547
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_21.png",
+            "size_bytes": 757
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_22.png",
+            "size_bytes": 15531
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_23.png",
+            "size_bytes": 1051
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_24.png",
+            "size_bytes": 2358
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_25.png",
+            "size_bytes": 7782
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_3.png",
+            "size_bytes": 68207
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_4.png",
+            "size_bytes": 52115
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_5.png",
+            "size_bytes": 30354
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_6.png",
+            "size_bytes": 121086
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_7.png",
+            "size_bytes": 516
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_8.png",
+            "size_bytes": 2525
+          },
+          {
+            "path": "jaguar_c-x75_concept_2013__www.vecarz_9.png",
+            "size_bytes": 495
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 27,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 26,
+          "images_embedded": 26,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 21,
+          "textures_count": 26,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "kia_sportage_gt_line_2023",
+      "name": "Kia Sportage GT-Line",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/kia_sportage_gt_line_2023",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 30105452,
+        "non_meta_size_bytes": 30080345,
+        "file_count": 46,
+        "entry_model": "kia_sportage_gt_line_2023.glb",
+        "model_size_bytes": 25675288,
+        "glb_files": [
+          {
+            "path": "kia_sportage_gt_line_2023.glb",
+            "size_bytes": 25675288
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "kia_sportage_gt_line_2023_0.jpg",
+            "size_bytes": 6409
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_1.png",
+            "size_bytes": 642616
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_10.jpg",
+            "size_bytes": 146309
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_11.png",
+            "size_bytes": 121199
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_12.png",
+            "size_bytes": 166
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_13.png",
+            "size_bytes": 18119
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_14.png",
+            "size_bytes": 327968
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_15.png",
+            "size_bytes": 3119
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_16.jpg",
+            "size_bytes": 130578
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_17.jpg",
+            "size_bytes": 9106
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_18.jpg",
+            "size_bytes": 5003
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_19.jpg",
+            "size_bytes": 9605
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_2.png",
+            "size_bytes": 363715
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_20.jpg",
+            "size_bytes": 2351
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_21.png",
+            "size_bytes": 229
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_3.png",
+            "size_bytes": 1195
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_4.jpg",
+            "size_bytes": 117777
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_5.png",
+            "size_bytes": 331
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_6.jpg",
+            "size_bytes": 66740
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_7.jpg",
+            "size_bytes": 1603981
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_8.jpg",
+            "size_bytes": 398617
+          },
+          {
+            "path": "kia_sportage_gt_line_2023_9.jpg",
+            "size_bytes": 429924
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 23,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 22,
+          "images_embedded": 22,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 43,
+          "textures_count": 22,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "nissan micra",
+      "name": "Nissan Micra",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/nissan micra",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 15633563,
+        "non_meta_size_bytes": 15610672,
+        "file_count": 36,
+        "entry_model": "nissan_micra.glb",
+        "model_size_bytes": 12624436,
+        "glb_files": [
+          {
+            "path": "nissan_micra.glb",
+            "size_bytes": 12624436
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "nissan_micra_0.png",
+            "size_bytes": 582676
+          },
+          {
+            "path": "nissan_micra_1.png",
+            "size_bytes": 770724
+          },
+          {
+            "path": "nissan_micra_10.png",
+            "size_bytes": 168795
+          },
+          {
+            "path": "nissan_micra_11.png",
+            "size_bytes": 292133
+          },
+          {
+            "path": "nissan_micra_12.png",
+            "size_bytes": 8836
+          },
+          {
+            "path": "nissan_micra_13.png",
+            "size_bytes": 132142
+          },
+          {
+            "path": "nissan_micra_14.png",
+            "size_bytes": 103
+          },
+          {
+            "path": "nissan_micra_15.png",
+            "size_bytes": 147425
+          },
+          {
+            "path": "nissan_micra_16.png",
+            "size_bytes": 164277
+          },
+          {
+            "path": "nissan_micra_2.png",
+            "size_bytes": 149
+          },
+          {
+            "path": "nissan_micra_3.png",
+            "size_bytes": 86998
+          },
+          {
+            "path": "nissan_micra_4.png",
+            "size_bytes": 2358
+          },
+          {
+            "path": "nissan_micra_5.png",
+            "size_bytes": 132142
+          },
+          {
+            "path": "nissan_micra_6.png",
+            "size_bytes": 183829
+          },
+          {
+            "path": "nissan_micra_7.png",
+            "size_bytes": 293294
+          },
+          {
+            "path": "nissan_micra_8.png",
+            "size_bytes": 9953
+          },
+          {
+            "path": "nissan_micra_9.png",
+            "size_bytes": 10402
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 18,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 17,
+          "images_embedded": 17,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 33,
+          "textures_count": 17,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "tesla_cybertruck",
+      "name": "Tesla Cybertruck",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/tesla_cybertruck",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 12769249,
+        "non_meta_size_bytes": 12746022,
+        "file_count": 44,
+        "entry_model": "tesla_cybertruck.glb",
+        "model_size_bytes": 9017128,
+        "glb_files": [
+          {
+            "path": "tesla_cybertruck.glb",
+            "size_bytes": 9017128
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "tesla_cybertruck_0.jpg",
+            "size_bytes": 12572
+          },
+          {
+            "path": "tesla_cybertruck_1.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tesla_cybertruck_10.jpg",
+            "size_bytes": 12572
+          },
+          {
+            "path": "tesla_cybertruck_11.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tesla_cybertruck_12.jpg",
+            "size_bytes": 25715
+          },
+          {
+            "path": "tesla_cybertruck_13.png",
+            "size_bytes": 63846
+          },
+          {
+            "path": "tesla_cybertruck_14.png",
+            "size_bytes": 69385
+          },
+          {
+            "path": "tesla_cybertruck_15.png",
+            "size_bytes": 3538
+          },
+          {
+            "path": "tesla_cybertruck_16.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tesla_cybertruck_17.png",
+            "size_bytes": 222
+          },
+          {
+            "path": "tesla_cybertruck_18.jpg",
+            "size_bytes": 16506
+          },
+          {
+            "path": "tesla_cybertruck_19.png",
+            "size_bytes": 369015
+          },
+          {
+            "path": "tesla_cybertruck_2.png",
+            "size_bytes": 1178
+          },
+          {
+            "path": "tesla_cybertruck_20.png",
+            "size_bytes": 463229
+          },
+          {
+            "path": "tesla_cybertruck_3.jpg",
+            "size_bytes": 82252
+          },
+          {
+            "path": "tesla_cybertruck_4.png",
+            "size_bytes": 958258
+          },
+          {
+            "path": "tesla_cybertruck_5.jpg",
+            "size_bytes": 33406
+          },
+          {
+            "path": "tesla_cybertruck_6.png",
+            "size_bytes": 423127
+          },
+          {
+            "path": "tesla_cybertruck_7.jpg",
+            "size_bytes": 49439
+          },
+          {
+            "path": "tesla_cybertruck_8.png",
+            "size_bytes": 1143363
+          },
+          {
+            "path": "tesla_cybertruck_9.png",
+            "size_bytes": 605
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 22,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 21,
+          "images_embedded": 21,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 8,
+          "textures_count": 21,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "volvo_v60_polestar_2013",
+      "name": "Volvo V60 Polestar",
+      "category": "reward",
+      "playable": true,
+      "source_folder": "reward cars/volvo_v60_polestar_2013",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 4406279,
+        "non_meta_size_bytes": 4397604,
+        "file_count": 16,
+        "entry_model": "volvo_v60_polestar_2013.glb",
+        "model_size_bytes": 3704096,
+        "glb_files": [
+          {
+            "path": "volvo_v60_polestar_2013.glb",
+            "size_bytes": 3704096
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "volvo_v60_polestar_2013_0.jpg",
+            "size_bytes": 84398
+          },
+          {
+            "path": "volvo_v60_polestar_2013_1.png",
+            "size_bytes": 102121
+          },
+          {
+            "path": "volvo_v60_polestar_2013_2.png",
+            "size_bytes": 34577
+          },
+          {
+            "path": "volvo_v60_polestar_2013_3.png",
+            "size_bytes": 33789
+          },
+          {
+            "path": "volvo_v60_polestar_2013_4.png",
+            "size_bytes": 144916
+          },
+          {
+            "path": "volvo_v60_polestar_2013_5.png",
+            "size_bytes": 217849
+          },
+          {
+            "path": "volvo_v60_polestar_2013_6.png",
+            "size_bytes": 75858
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 8,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 7,
+          "images_embedded": 7,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 24,
+          "textures_count": 7,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "mitsubishi_lancer_police",
+      "name": "Mitsubishi Lancer Evolution Police",
+      "category": "ai",
+      "playable": false,
+      "source_folder": "cars/mitsubishi_lancer_police",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 13448289,
+        "non_meta_size_bytes": 13413908,
+        "file_count": 48,
+        "entry_model": "mitsubishi_lancer_evolution_police_detroit.glb",
+        "model_size_bytes": 9650208,
+        "glb_files": [
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit.glb",
+            "size_bytes": 9650208
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_0.png",
+            "size_bytes": 151822
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_1.png",
+            "size_bytes": 151829
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_10.png",
+            "size_bytes": 186419
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_11.png",
+            "size_bytes": 549
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_12.png",
+            "size_bytes": 88886
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_13.png",
+            "size_bytes": 140420
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_14.png",
+            "size_bytes": 137491
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_15.png",
+            "size_bytes": 304
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_16.png",
+            "size_bytes": 44013
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_17.png",
+            "size_bytes": 220093
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_18.png",
+            "size_bytes": 139874
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_19.png",
+            "size_bytes": 1020064
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_2.png",
+            "size_bytes": 24142
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_20.png",
+            "size_bytes": 157700
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_21.png",
+            "size_bytes": 48389
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_22.png",
+            "size_bytes": 145134
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_3.png",
+            "size_bytes": 526844
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_4.png",
+            "size_bytes": 13987
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_5.png",
+            "size_bytes": 143100
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_6.png",
+            "size_bytes": 2568
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_7.png",
+            "size_bytes": 316670
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_8.png",
+            "size_bytes": 97592
+          },
+          {
+            "path": "mitsubishi_lancer_evolution_police_detroit_9.png",
+            "size_bytes": 5810
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 24,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 23,
+          "images_embedded": 23,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 53,
+          "textures_count": 23,
+          "error": null
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "id": "gt_racing_2_glen_canyon_dam",
+      "name": "Glen Canyon Dam",
+      "playable": true,
+      "length_m": 3107.5,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/gt_racing_2_glen_canyon_dam",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 71076850,
+        "non_meta_size_bytes": 71052527,
+        "file_count": 44,
+        "entry_model": "gt_racing_2_-_glen_canyon_dam.glb",
+        "model_size_bytes": 40542444,
+        "glb_files": [
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam.glb",
+            "size_bytes": 40542444
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_0.png",
+            "size_bytes": 3238796
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_1.png",
+            "size_bytes": 1254375
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_10.png",
+            "size_bytes": 215550
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_11.png",
+            "size_bytes": 2967332
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_12.png",
+            "size_bytes": 4726829
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_13.png",
+            "size_bytes": 2304857
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_14.png",
+            "size_bytes": 2692539
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_15.png",
+            "size_bytes": 816793
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_16.png",
+            "size_bytes": 3006063
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_17.png",
+            "size_bytes": 299082
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_18.png",
+            "size_bytes": 2188647
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_19.png",
+            "size_bytes": 293224
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_2.png",
+            "size_bytes": 1163605
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_20.png",
+            "size_bytes": 372966
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_3.png",
+            "size_bytes": 1369107
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_4.png",
+            "size_bytes": 807696
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_5.png",
+            "size_bytes": 227209
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_6.png",
+            "size_bytes": 201766
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_7.png",
+            "size_bytes": 1177888
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_8.png",
+            "size_bytes": 979103
+          },
+          {
+            "path": "gt_racing_2_-_glen_canyon_dam_9.png",
+            "size_bytes": 206656
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 22,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 21,
+          "images_embedded": 21,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 20,
+          "textures_count": 21,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "mid_field_raceway",
+      "name": "Mid-Field Raceway",
+      "playable": true,
+      "length_m": 3560.6,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/mid_field_raceway",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 8139661,
+        "non_meta_size_bytes": 8034190,
+        "file_count": 200,
+        "entry_model": "mid-field_raceway.glb",
+        "model_size_bytes": 7689392,
+        "glb_files": [
+          {
+            "path": "mid-field_raceway.glb",
+            "size_bytes": 7689392
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "mid-field_raceway_0.png",
+            "size_bytes": 7729
+          },
+          {
+            "path": "mid-field_raceway_1.png",
+            "size_bytes": 2454
+          },
+          {
+            "path": "mid-field_raceway_10.png",
+            "size_bytes": 3714
+          },
+          {
+            "path": "mid-field_raceway_11.png",
+            "size_bytes": 14984
+          },
+          {
+            "path": "mid-field_raceway_12.png",
+            "size_bytes": 624
+          },
+          {
+            "path": "mid-field_raceway_13.png",
+            "size_bytes": 7138
+          },
+          {
+            "path": "mid-field_raceway_14.png",
+            "size_bytes": 1050
+          },
+          {
+            "path": "mid-field_raceway_15.png",
+            "size_bytes": 79
+          },
+          {
+            "path": "mid-field_raceway_16.png",
+            "size_bytes": 7601
+          },
+          {
+            "path": "mid-field_raceway_17.png",
+            "size_bytes": 2866
+          },
+          {
+            "path": "mid-field_raceway_18.png",
+            "size_bytes": 11696
+          },
+          {
+            "path": "mid-field_raceway_19.png",
+            "size_bytes": 4483
+          },
+          {
+            "path": "mid-field_raceway_2.png",
+            "size_bytes": 1053
+          },
+          {
+            "path": "mid-field_raceway_20.png",
+            "size_bytes": 21588
+          },
+          {
+            "path": "mid-field_raceway_21.png",
+            "size_bytes": 6176
+          },
+          {
+            "path": "mid-field_raceway_22.png",
+            "size_bytes": 2317
+          },
+          {
+            "path": "mid-field_raceway_23.png",
+            "size_bytes": 7752
+          },
+          {
+            "path": "mid-field_raceway_24.png",
+            "size_bytes": 940
+          },
+          {
+            "path": "mid-field_raceway_25.png",
+            "size_bytes": 486
+          },
+          {
+            "path": "mid-field_raceway_26.png",
+            "size_bytes": 11241
+          },
+          {
+            "path": "mid-field_raceway_27.png",
+            "size_bytes": 16916
+          },
+          {
+            "path": "mid-field_raceway_28.png",
+            "size_bytes": 12657
+          },
+          {
+            "path": "mid-field_raceway_29.png",
+            "size_bytes": 1320
+          },
+          {
+            "path": "mid-field_raceway_3.png",
+            "size_bytes": 2895
+          },
+          {
+            "path": "mid-field_raceway_30.png",
+            "size_bytes": 3576
+          },
+          {
+            "path": "mid-field_raceway_31.png",
+            "size_bytes": 9958
+          },
+          {
+            "path": "mid-field_raceway_32.png",
+            "size_bytes": 3642
+          },
+          {
+            "path": "mid-field_raceway_33.png",
+            "size_bytes": 3649
+          },
+          {
+            "path": "mid-field_raceway_34.png",
+            "size_bytes": 3851
+          },
+          {
+            "path": "mid-field_raceway_35.png",
+            "size_bytes": 3656
+          },
+          {
+            "path": "mid-field_raceway_36.png",
+            "size_bytes": 6795
+          },
+          {
+            "path": "mid-field_raceway_37.png",
+            "size_bytes": 7180
+          },
+          {
+            "path": "mid-field_raceway_38.png",
+            "size_bytes": 2721
+          },
+          {
+            "path": "mid-field_raceway_39.png",
+            "size_bytes": 953
+          },
+          {
+            "path": "mid-field_raceway_4.png",
+            "size_bytes": 15214
+          },
+          {
+            "path": "mid-field_raceway_40.png",
+            "size_bytes": 2067
+          },
+          {
+            "path": "mid-field_raceway_41.png",
+            "size_bytes": 618
+          },
+          {
+            "path": "mid-field_raceway_42.png",
+            "size_bytes": 572
+          },
+          {
+            "path": "mid-field_raceway_43.png",
+            "size_bytes": 1479
+          },
+          {
+            "path": "mid-field_raceway_44.png",
+            "size_bytes": 1255
+          },
+          {
+            "path": "mid-field_raceway_45.png",
+            "size_bytes": 1007
+          },
+          {
+            "path": "mid-field_raceway_46.png",
+            "size_bytes": 255
+          },
+          {
+            "path": "mid-field_raceway_47.png",
+            "size_bytes": 654
+          },
+          {
+            "path": "mid-field_raceway_48.png",
+            "size_bytes": 467
+          },
+          {
+            "path": "mid-field_raceway_49.png",
+            "size_bytes": 78
+          },
+          {
+            "path": "mid-field_raceway_5.png",
+            "size_bytes": 11777
+          },
+          {
+            "path": "mid-field_raceway_50.png",
+            "size_bytes": 922
+          },
+          {
+            "path": "mid-field_raceway_51.png",
+            "size_bytes": 532
+          },
+          {
+            "path": "mid-field_raceway_52.png",
+            "size_bytes": 654
+          },
+          {
+            "path": "mid-field_raceway_53.png",
+            "size_bytes": 461
+          },
+          {
+            "path": "mid-field_raceway_54.png",
+            "size_bytes": 811
+          },
+          {
+            "path": "mid-field_raceway_55.png",
+            "size_bytes": 1520
+          },
+          {
+            "path": "mid-field_raceway_56.png",
+            "size_bytes": 472
+          },
+          {
+            "path": "mid-field_raceway_57.png",
+            "size_bytes": 1071
+          },
+          {
+            "path": "mid-field_raceway_58.png",
+            "size_bytes": 573
+          },
+          {
+            "path": "mid-field_raceway_59.png",
+            "size_bytes": 321
+          },
+          {
+            "path": "mid-field_raceway_6.png",
+            "size_bytes": 2953
+          },
+          {
+            "path": "mid-field_raceway_60.png",
+            "size_bytes": 1729
+          },
+          {
+            "path": "mid-field_raceway_61.png",
+            "size_bytes": 2224
+          },
+          {
+            "path": "mid-field_raceway_62.png",
+            "size_bytes": 425
+          },
+          {
+            "path": "mid-field_raceway_63.png",
+            "size_bytes": 2543
+          },
+          {
+            "path": "mid-field_raceway_64.png",
+            "size_bytes": 505
+          },
+          {
+            "path": "mid-field_raceway_65.png",
+            "size_bytes": 474
+          },
+          {
+            "path": "mid-field_raceway_66.png",
+            "size_bytes": 2703
+          },
+          {
+            "path": "mid-field_raceway_67.png",
+            "size_bytes": 376
+          },
+          {
+            "path": "mid-field_raceway_68.png",
+            "size_bytes": 604
+          },
+          {
+            "path": "mid-field_raceway_69.png",
+            "size_bytes": 519
+          },
+          {
+            "path": "mid-field_raceway_7.png",
+            "size_bytes": 1884
+          },
+          {
+            "path": "mid-field_raceway_70.png",
+            "size_bytes": 5313
+          },
+          {
+            "path": "mid-field_raceway_71.png",
+            "size_bytes": 578
+          },
+          {
+            "path": "mid-field_raceway_72.png",
+            "size_bytes": 1178
+          },
+          {
+            "path": "mid-field_raceway_73.png",
+            "size_bytes": 1131
+          },
+          {
+            "path": "mid-field_raceway_74.png",
+            "size_bytes": 1079
+          },
+          {
+            "path": "mid-field_raceway_75.png",
+            "size_bytes": 804
+          },
+          {
+            "path": "mid-field_raceway_76.png",
+            "size_bytes": 5268
+          },
+          {
+            "path": "mid-field_raceway_77.png",
+            "size_bytes": 114
+          },
+          {
+            "path": "mid-field_raceway_78.png",
+            "size_bytes": 1153
+          },
+          {
+            "path": "mid-field_raceway_79.png",
+            "size_bytes": 2107
+          },
+          {
+            "path": "mid-field_raceway_8.png",
+            "size_bytes": 3762
+          },
+          {
+            "path": "mid-field_raceway_80.png",
+            "size_bytes": 4107
+          },
+          {
+            "path": "mid-field_raceway_81.png",
+            "size_bytes": 236
+          },
+          {
+            "path": "mid-field_raceway_82.png",
+            "size_bytes": 406
+          },
+          {
+            "path": "mid-field_raceway_83.png",
+            "size_bytes": 3754
+          },
+          {
+            "path": "mid-field_raceway_84.png",
+            "size_bytes": 7841
+          },
+          {
+            "path": "mid-field_raceway_85.png",
+            "size_bytes": 12844
+          },
+          {
+            "path": "mid-field_raceway_86.png",
+            "size_bytes": 2129
+          },
+          {
+            "path": "mid-field_raceway_87.png",
+            "size_bytes": 12148
+          },
+          {
+            "path": "mid-field_raceway_88.png",
+            "size_bytes": 1229
+          },
+          {
+            "path": "mid-field_raceway_89.png",
+            "size_bytes": 1482
+          },
+          {
+            "path": "mid-field_raceway_9.png",
+            "size_bytes": 3733
+          },
+          {
+            "path": "mid-field_raceway_90.png",
+            "size_bytes": 373
+          },
+          {
+            "path": "mid-field_raceway_91.png",
+            "size_bytes": 2811
+          },
+          {
+            "path": "mid-field_raceway_92.png",
+            "size_bytes": 2896
+          },
+          {
+            "path": "mid-field_raceway_93.png",
+            "size_bytes": 5683
+          },
+          {
+            "path": "mid-field_raceway_94.png",
+            "size_bytes": 528
+          },
+          {
+            "path": "mid-field_raceway_95.png",
+            "size_bytes": 133
+          },
+          {
+            "path": "mid-field_raceway_96.png",
+            "size_bytes": 1331
+          },
+          {
+            "path": "mid-field_raceway_97.png",
+            "size_bytes": 1097
+          },
+          {
+            "path": "mid-field_raceway_98.png",
+            "size_bytes": 2091
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 100,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 99,
+          "images_embedded": 99,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 100,
+          "textures_count": 99,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "trial_mountain_circuit",
+      "name": "Trial Mountain",
+      "playable": true,
+      "length_m": 4025.9,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/trial_mountain_circuit",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 8238473,
+        "non_meta_size_bytes": 8131000,
+        "file_count": 200,
+        "entry_model": "trial_mountain_circuit.glb",
+        "model_size_bytes": 7599848,
+        "glb_files": [
+          {
+            "path": "trial_mountain_circuit.glb",
+            "size_bytes": 7599848
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "trial_mountain_circuit_0.png",
+            "size_bytes": 11510
+          },
+          {
+            "path": "trial_mountain_circuit_1.png",
+            "size_bytes": 11447
+          },
+          {
+            "path": "trial_mountain_circuit_10.png",
+            "size_bytes": 3216
+          },
+          {
+            "path": "trial_mountain_circuit_11.png",
+            "size_bytes": 1331
+          },
+          {
+            "path": "trial_mountain_circuit_12.png",
+            "size_bytes": 5683
+          },
+          {
+            "path": "trial_mountain_circuit_13.png",
+            "size_bytes": 1386
+          },
+          {
+            "path": "trial_mountain_circuit_14.png",
+            "size_bytes": 519
+          },
+          {
+            "path": "trial_mountain_circuit_15.png",
+            "size_bytes": 4845
+          },
+          {
+            "path": "trial_mountain_circuit_16.png",
+            "size_bytes": 4843
+          },
+          {
+            "path": "trial_mountain_circuit_17.png",
+            "size_bytes": 2972
+          },
+          {
+            "path": "trial_mountain_circuit_18.png",
+            "size_bytes": 12232
+          },
+          {
+            "path": "trial_mountain_circuit_19.png",
+            "size_bytes": 6726
+          },
+          {
+            "path": "trial_mountain_circuit_2.png",
+            "size_bytes": 13390
+          },
+          {
+            "path": "trial_mountain_circuit_20.png",
+            "size_bytes": 25614
+          },
+          {
+            "path": "trial_mountain_circuit_21.png",
+            "size_bytes": 2811
+          },
+          {
+            "path": "trial_mountain_circuit_22.png",
+            "size_bytes": 5481
+          },
+          {
+            "path": "trial_mountain_circuit_23.png",
+            "size_bytes": 5466
+          },
+          {
+            "path": "trial_mountain_circuit_24.png",
+            "size_bytes": 3097
+          },
+          {
+            "path": "trial_mountain_circuit_25.png",
+            "size_bytes": 1354
+          },
+          {
+            "path": "trial_mountain_circuit_26.png",
+            "size_bytes": 7423
+          },
+          {
+            "path": "trial_mountain_circuit_27.png",
+            "size_bytes": 6085
+          },
+          {
+            "path": "trial_mountain_circuit_28.png",
+            "size_bytes": 5187
+          },
+          {
+            "path": "trial_mountain_circuit_29.png",
+            "size_bytes": 2927
+          },
+          {
+            "path": "trial_mountain_circuit_3.png",
+            "size_bytes": 13253
+          },
+          {
+            "path": "trial_mountain_circuit_30.png",
+            "size_bytes": 630
+          },
+          {
+            "path": "trial_mountain_circuit_31.png",
+            "size_bytes": 1904
+          },
+          {
+            "path": "trial_mountain_circuit_32.png",
+            "size_bytes": 1856
+          },
+          {
+            "path": "trial_mountain_circuit_33.png",
+            "size_bytes": 7031
+          },
+          {
+            "path": "trial_mountain_circuit_34.png",
+            "size_bytes": 10141
+          },
+          {
+            "path": "trial_mountain_circuit_35.png",
+            "size_bytes": 3817
+          },
+          {
+            "path": "trial_mountain_circuit_36.png",
+            "size_bytes": 6809
+          },
+          {
+            "path": "trial_mountain_circuit_37.png",
+            "size_bytes": 6726
+          },
+          {
+            "path": "trial_mountain_circuit_38.png",
+            "size_bytes": 1280
+          },
+          {
+            "path": "trial_mountain_circuit_39.png",
+            "size_bytes": 690
+          },
+          {
+            "path": "trial_mountain_circuit_4.png",
+            "size_bytes": 11151
+          },
+          {
+            "path": "trial_mountain_circuit_40.png",
+            "size_bytes": 503
+          },
+          {
+            "path": "trial_mountain_circuit_41.png",
+            "size_bytes": 1792
+          },
+          {
+            "path": "trial_mountain_circuit_42.png",
+            "size_bytes": 114
+          },
+          {
+            "path": "trial_mountain_circuit_43.png",
+            "size_bytes": 25614
+          },
+          {
+            "path": "trial_mountain_circuit_44.png",
+            "size_bytes": 24486
+          },
+          {
+            "path": "trial_mountain_circuit_45.png",
+            "size_bytes": 11019
+          },
+          {
+            "path": "trial_mountain_circuit_46.png",
+            "size_bytes": 5957
+          },
+          {
+            "path": "trial_mountain_circuit_47.png",
+            "size_bytes": 5575
+          },
+          {
+            "path": "trial_mountain_circuit_48.png",
+            "size_bytes": 5317
+          },
+          {
+            "path": "trial_mountain_circuit_49.png",
+            "size_bytes": 5302
+          },
+          {
+            "path": "trial_mountain_circuit_5.png",
+            "size_bytes": 11257
+          },
+          {
+            "path": "trial_mountain_circuit_50.png",
+            "size_bytes": 6645
+          },
+          {
+            "path": "trial_mountain_circuit_51.png",
+            "size_bytes": 6105
+          },
+          {
+            "path": "trial_mountain_circuit_52.png",
+            "size_bytes": 476
+          },
+          {
+            "path": "trial_mountain_circuit_53.png",
+            "size_bytes": 287
+          },
+          {
+            "path": "trial_mountain_circuit_54.png",
+            "size_bytes": 1827
+          },
+          {
+            "path": "trial_mountain_circuit_55.png",
+            "size_bytes": 234
+          },
+          {
+            "path": "trial_mountain_circuit_56.png",
+            "size_bytes": 2453
+          },
+          {
+            "path": "trial_mountain_circuit_57.png",
+            "size_bytes": 447
+          },
+          {
+            "path": "trial_mountain_circuit_58.png",
+            "size_bytes": 508
+          },
+          {
+            "path": "trial_mountain_circuit_59.png",
+            "size_bytes": 6611
+          },
+          {
+            "path": "trial_mountain_circuit_6.png",
+            "size_bytes": 2057
+          },
+          {
+            "path": "trial_mountain_circuit_60.png",
+            "size_bytes": 12189
+          },
+          {
+            "path": "trial_mountain_circuit_61.png",
+            "size_bytes": 9343
+          },
+          {
+            "path": "trial_mountain_circuit_62.png",
+            "size_bytes": 13141
+          },
+          {
+            "path": "trial_mountain_circuit_63.png",
+            "size_bytes": 13479
+          },
+          {
+            "path": "trial_mountain_circuit_64.png",
+            "size_bytes": 11461
+          },
+          {
+            "path": "trial_mountain_circuit_65.png",
+            "size_bytes": 9250
+          },
+          {
+            "path": "trial_mountain_circuit_66.png",
+            "size_bytes": 1137
+          },
+          {
+            "path": "trial_mountain_circuit_67.png",
+            "size_bytes": 3515
+          },
+          {
+            "path": "trial_mountain_circuit_68.png",
+            "size_bytes": 607
+          },
+          {
+            "path": "trial_mountain_circuit_69.png",
+            "size_bytes": 520
+          },
+          {
+            "path": "trial_mountain_circuit_7.png",
+            "size_bytes": 2061
+          },
+          {
+            "path": "trial_mountain_circuit_70.png",
+            "size_bytes": 1311
+          },
+          {
+            "path": "trial_mountain_circuit_71.png",
+            "size_bytes": 656
+          },
+          {
+            "path": "trial_mountain_circuit_72.png",
+            "size_bytes": 1777
+          },
+          {
+            "path": "trial_mountain_circuit_73.png",
+            "size_bytes": 3368
+          },
+          {
+            "path": "trial_mountain_circuit_74.png",
+            "size_bytes": 1834
+          },
+          {
+            "path": "trial_mountain_circuit_75.png",
+            "size_bytes": 108
+          },
+          {
+            "path": "trial_mountain_circuit_76.png",
+            "size_bytes": 501
+          },
+          {
+            "path": "trial_mountain_circuit_77.png",
+            "size_bytes": 2415
+          },
+          {
+            "path": "trial_mountain_circuit_78.png",
+            "size_bytes": 802
+          },
+          {
+            "path": "trial_mountain_circuit_79.png",
+            "size_bytes": 910
+          },
+          {
+            "path": "trial_mountain_circuit_8.png",
+            "size_bytes": 5486
+          },
+          {
+            "path": "trial_mountain_circuit_80.png",
+            "size_bytes": 13204
+          },
+          {
+            "path": "trial_mountain_circuit_81.png",
+            "size_bytes": 9546
+          },
+          {
+            "path": "trial_mountain_circuit_82.png",
+            "size_bytes": 11341
+          },
+          {
+            "path": "trial_mountain_circuit_83.png",
+            "size_bytes": 8896
+          },
+          {
+            "path": "trial_mountain_circuit_84.png",
+            "size_bytes": 3923
+          },
+          {
+            "path": "trial_mountain_circuit_85.png",
+            "size_bytes": 7931
+          },
+          {
+            "path": "trial_mountain_circuit_86.png",
+            "size_bytes": 5405
+          },
+          {
+            "path": "trial_mountain_circuit_87.png",
+            "size_bytes": 2452
+          },
+          {
+            "path": "trial_mountain_circuit_88.png",
+            "size_bytes": 1360
+          },
+          {
+            "path": "trial_mountain_circuit_89.png",
+            "size_bytes": 2420
+          },
+          {
+            "path": "trial_mountain_circuit_9.png",
+            "size_bytes": 5500
+          },
+          {
+            "path": "trial_mountain_circuit_90.png",
+            "size_bytes": 4488
+          },
+          {
+            "path": "trial_mountain_circuit_91.png",
+            "size_bytes": 3732
+          },
+          {
+            "path": "trial_mountain_circuit_92.png",
+            "size_bytes": 1649
+          },
+          {
+            "path": "trial_mountain_circuit_93.png",
+            "size_bytes": 107
+          },
+          {
+            "path": "trial_mountain_circuit_94.png",
+            "size_bytes": 234
+          },
+          {
+            "path": "trial_mountain_circuit_95.png",
+            "size_bytes": 3184
+          },
+          {
+            "path": "trial_mountain_circuit_96.png",
+            "size_bytes": 6409
+          },
+          {
+            "path": "trial_mountain_circuit_97.png",
+            "size_bytes": 2837
+          },
+          {
+            "path": "trial_mountain_circuit_98.png",
+            "size_bytes": 5244
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 100,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 99,
+          "images_embedded": 99,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 100,
+          "textures_count": 99,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "asphalt_8_nevada",
+      "name": "Nevada Canyon",
+      "playable": true,
+      "length_m": 4597.3,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/asphalt_8_nevada",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 128578221,
+        "non_meta_size_bytes": 128448135,
+        "file_count": 198,
+        "entry_model": "asphalt_8_-_nevada.glb",
+        "model_size_bytes": 82100388,
+        "glb_files": [
+          {
+            "path": "asphalt_8_-_nevada.glb",
+            "size_bytes": 82100388
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "asphalt_8_-_nevada_0.png",
+            "size_bytes": 4662955
+          },
+          {
+            "path": "asphalt_8_-_nevada_1.png",
+            "size_bytes": 552102
+          },
+          {
+            "path": "asphalt_8_-_nevada_10.png",
+            "size_bytes": 349502
+          },
+          {
+            "path": "asphalt_8_-_nevada_11.png",
+            "size_bytes": 410028
+          },
+          {
+            "path": "asphalt_8_-_nevada_12.png",
+            "size_bytes": 304758
+          },
+          {
+            "path": "asphalt_8_-_nevada_13.png",
+            "size_bytes": 311008
+          },
+          {
+            "path": "asphalt_8_-_nevada_14.png",
+            "size_bytes": 505257
+          },
+          {
+            "path": "asphalt_8_-_nevada_15.png",
+            "size_bytes": 92788
+          },
+          {
+            "path": "asphalt_8_-_nevada_16.png",
+            "size_bytes": 321931
+          },
+          {
+            "path": "asphalt_8_-_nevada_17.png",
+            "size_bytes": 283074
+          },
+          {
+            "path": "asphalt_8_-_nevada_18.png",
+            "size_bytes": 75279
+          },
+          {
+            "path": "asphalt_8_-_nevada_19.png",
+            "size_bytes": 1176628
+          },
+          {
+            "path": "asphalt_8_-_nevada_2.png",
+            "size_bytes": 251291
+          },
+          {
+            "path": "asphalt_8_-_nevada_20.png",
+            "size_bytes": 261722
+          },
+          {
+            "path": "asphalt_8_-_nevada_21.png",
+            "size_bytes": 393819
+          },
+          {
+            "path": "asphalt_8_-_nevada_22.png",
+            "size_bytes": 736770
+          },
+          {
+            "path": "asphalt_8_-_nevada_23.png",
+            "size_bytes": 86672
+          },
+          {
+            "path": "asphalt_8_-_nevada_24.png",
+            "size_bytes": 225450
+          },
+          {
+            "path": "asphalt_8_-_nevada_25.png",
+            "size_bytes": 300164
+          },
+          {
+            "path": "asphalt_8_-_nevada_26.png",
+            "size_bytes": 265483
+          },
+          {
+            "path": "asphalt_8_-_nevada_27.png",
+            "size_bytes": 272111
+          },
+          {
+            "path": "asphalt_8_-_nevada_28.png",
+            "size_bytes": 291703
+          },
+          {
+            "path": "asphalt_8_-_nevada_29.png",
+            "size_bytes": 269903
+          },
+          {
+            "path": "asphalt_8_-_nevada_3.png",
+            "size_bytes": 1143131
+          },
+          {
+            "path": "asphalt_8_-_nevada_30.png",
+            "size_bytes": 289971
+          },
+          {
+            "path": "asphalt_8_-_nevada_31.png",
+            "size_bytes": 247653
+          },
+          {
+            "path": "asphalt_8_-_nevada_32.png",
+            "size_bytes": 228931
+          },
+          {
+            "path": "asphalt_8_-_nevada_33.png",
+            "size_bytes": 257797
+          },
+          {
+            "path": "asphalt_8_-_nevada_34.png",
+            "size_bytes": 49123
+          },
+          {
+            "path": "asphalt_8_-_nevada_35.png",
+            "size_bytes": 262529
+          },
+          {
+            "path": "asphalt_8_-_nevada_36.png",
+            "size_bytes": 250674
+          },
+          {
+            "path": "asphalt_8_-_nevada_37.png",
+            "size_bytes": 1587
+          },
+          {
+            "path": "asphalt_8_-_nevada_38.png",
+            "size_bytes": 2807
+          },
+          {
+            "path": "asphalt_8_-_nevada_39.png",
+            "size_bytes": 249796
+          },
+          {
+            "path": "asphalt_8_-_nevada_4.png",
+            "size_bytes": 396257
+          },
+          {
+            "path": "asphalt_8_-_nevada_40.png",
+            "size_bytes": 72785
+          },
+          {
+            "path": "asphalt_8_-_nevada_41.png",
+            "size_bytes": 242807
+          },
+          {
+            "path": "asphalt_8_-_nevada_42.png",
+            "size_bytes": 119122
+          },
+          {
+            "path": "asphalt_8_-_nevada_43.png",
+            "size_bytes": 914333
+          },
+          {
+            "path": "asphalt_8_-_nevada_44.png",
+            "size_bytes": 103
+          },
+          {
+            "path": "asphalt_8_-_nevada_45.png",
+            "size_bytes": 881674
+          },
+          {
+            "path": "asphalt_8_-_nevada_46.png",
+            "size_bytes": 68677
+          },
+          {
+            "path": "asphalt_8_-_nevada_47.png",
+            "size_bytes": 239254
+          },
+          {
+            "path": "asphalt_8_-_nevada_48.png",
+            "size_bytes": 242977
+          },
+          {
+            "path": "asphalt_8_-_nevada_49.png",
+            "size_bytes": 749538
+          },
+          {
+            "path": "asphalt_8_-_nevada_5.png",
+            "size_bytes": 1364620
+          },
+          {
+            "path": "asphalt_8_-_nevada_50.png",
+            "size_bytes": 347300
+          },
+          {
+            "path": "asphalt_8_-_nevada_51.png",
+            "size_bytes": 307340
+          },
+          {
+            "path": "asphalt_8_-_nevada_52.png",
+            "size_bytes": 219589
+          },
+          {
+            "path": "asphalt_8_-_nevada_53.png",
+            "size_bytes": 234058
+          },
+          {
+            "path": "asphalt_8_-_nevada_54.png",
+            "size_bytes": 68
+          },
+          {
+            "path": "asphalt_8_-_nevada_55.png",
+            "size_bytes": 296205
+          },
+          {
+            "path": "asphalt_8_-_nevada_56.png",
+            "size_bytes": 427784
+          },
+          {
+            "path": "asphalt_8_-_nevada_57.png",
+            "size_bytes": 39267
+          },
+          {
+            "path": "asphalt_8_-_nevada_58.png",
+            "size_bytes": 89509
+          },
+          {
+            "path": "asphalt_8_-_nevada_59.png",
+            "size_bytes": 11211
+          },
+          {
+            "path": "asphalt_8_-_nevada_6.png",
+            "size_bytes": 347795
+          },
+          {
+            "path": "asphalt_8_-_nevada_60.png",
+            "size_bytes": 20982
+          },
+          {
+            "path": "asphalt_8_-_nevada_61.png",
+            "size_bytes": 930
+          },
+          {
+            "path": "asphalt_8_-_nevada_62.png",
+            "size_bytes": 917
+          },
+          {
+            "path": "asphalt_8_-_nevada_63.png",
+            "size_bytes": 1248
+          },
+          {
+            "path": "asphalt_8_-_nevada_64.png",
+            "size_bytes": 79846
+          },
+          {
+            "path": "asphalt_8_-_nevada_65.png",
+            "size_bytes": 78704
+          },
+          {
+            "path": "asphalt_8_-_nevada_66.png",
+            "size_bytes": 814565
+          },
+          {
+            "path": "asphalt_8_-_nevada_67.png",
+            "size_bytes": 692718
+          },
+          {
+            "path": "asphalt_8_-_nevada_68.png",
+            "size_bytes": 1056880
+          },
+          {
+            "path": "asphalt_8_-_nevada_69.png",
+            "size_bytes": 352624
+          },
+          {
+            "path": "asphalt_8_-_nevada_7.png",
+            "size_bytes": 351059
+          },
+          {
+            "path": "asphalt_8_-_nevada_70.png",
+            "size_bytes": 4715611
+          },
+          {
+            "path": "asphalt_8_-_nevada_71.png",
+            "size_bytes": 271461
+          },
+          {
+            "path": "asphalt_8_-_nevada_72.png",
+            "size_bytes": 722561
+          },
+          {
+            "path": "asphalt_8_-_nevada_73.png",
+            "size_bytes": 195158
+          },
+          {
+            "path": "asphalt_8_-_nevada_74.png",
+            "size_bytes": 313559
+          },
+          {
+            "path": "asphalt_8_-_nevada_75.png",
+            "size_bytes": 231433
+          },
+          {
+            "path": "asphalt_8_-_nevada_76.png",
+            "size_bytes": 919527
+          },
+          {
+            "path": "asphalt_8_-_nevada_77.png",
+            "size_bytes": 1242752
+          },
+          {
+            "path": "asphalt_8_-_nevada_78.png",
+            "size_bytes": 1412984
+          },
+          {
+            "path": "asphalt_8_-_nevada_79.png",
+            "size_bytes": 575601
+          },
+          {
+            "path": "asphalt_8_-_nevada_8.png",
+            "size_bytes": 1239230
+          },
+          {
+            "path": "asphalt_8_-_nevada_80.png",
+            "size_bytes": 340810
+          },
+          {
+            "path": "asphalt_8_-_nevada_81.png",
+            "size_bytes": 183835
+          },
+          {
+            "path": "asphalt_8_-_nevada_82.png",
+            "size_bytes": 83889
+          },
+          {
+            "path": "asphalt_8_-_nevada_83.png",
+            "size_bytes": 74844
+          },
+          {
+            "path": "asphalt_8_-_nevada_84.png",
+            "size_bytes": 83448
+          },
+          {
+            "path": "asphalt_8_-_nevada_85.png",
+            "size_bytes": 83876
+          },
+          {
+            "path": "asphalt_8_-_nevada_86.png",
+            "size_bytes": 83057
+          },
+          {
+            "path": "asphalt_8_-_nevada_87.png",
+            "size_bytes": 75279
+          },
+          {
+            "path": "asphalt_8_-_nevada_88.png",
+            "size_bytes": 711229
+          },
+          {
+            "path": "asphalt_8_-_nevada_89.png",
+            "size_bytes": 1372066
+          },
+          {
+            "path": "asphalt_8_-_nevada_9.png",
+            "size_bytes": 353238
+          },
+          {
+            "path": "asphalt_8_-_nevada_90.png",
+            "size_bytes": 1020623
+          },
+          {
+            "path": "asphalt_8_-_nevada_91.png",
+            "size_bytes": 672950
+          },
+          {
+            "path": "asphalt_8_-_nevada_92.png",
+            "size_bytes": 903337
+          },
+          {
+            "path": "asphalt_8_-_nevada_93.png",
+            "size_bytes": 1079725
+          },
+          {
+            "path": "asphalt_8_-_nevada_94.png",
+            "size_bytes": 366724
+          },
+          {
+            "path": "asphalt_8_-_nevada_95.png",
+            "size_bytes": 337505
+          },
+          {
+            "path": "asphalt_8_-_nevada_96.png",
+            "size_bytes": 73
+          },
+          {
+            "path": "asphalt_8_-_nevada_97.png",
+            "size_bytes": 234219
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 99,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 98,
+          "images_embedded": 98,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 98,
+          "textures_count": 98,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "burnin_rubber_4_jungle",
+      "name": "Jungle Run",
+      "playable": true,
+      "length_m": 4905.9,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/burnin_rubber_4_jungle",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 24352228,
+        "non_meta_size_bytes": 24343624,
+        "file_count": 16,
+        "entry_model": "burnin_rubber_4_jungle.glb",
+        "model_size_bytes": 14678288,
+        "glb_files": [
+          {
+            "path": "burnin_rubber_4_jungle.glb",
+            "size_bytes": 14678288
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "burnin_rubber_4_jungle_0.png",
+            "size_bytes": 346332
+          },
+          {
+            "path": "burnin_rubber_4_jungle_1.png",
+            "size_bytes": 1840383
+          },
+          {
+            "path": "burnin_rubber_4_jungle_2.png",
+            "size_bytes": 2091273
+          },
+          {
+            "path": "burnin_rubber_4_jungle_3.png",
+            "size_bytes": 1604463
+          },
+          {
+            "path": "burnin_rubber_4_jungle_4.png",
+            "size_bytes": 1851056
+          },
+          {
+            "path": "burnin_rubber_4_jungle_5.png",
+            "size_bytes": 77317
+          },
+          {
+            "path": "burnin_rubber_4_jungle_6.png",
+            "size_bytes": 1854512
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 8,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 7,
+          "images_embedded": 7,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 9,
+          "textures_count": 7,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "nfs_shift_mobile_london",
+      "name": "London Street",
+      "playable": true,
+      "length_m": 5615.5,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/nfs_shift_mobile_london",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 19866863,
+        "non_meta_size_bytes": 19861649,
+        "file_count": 10,
+        "entry_model": "london.glb",
+        "model_size_bytes": 11977040,
+        "glb_files": [
+          {
+            "path": "london.glb",
+            "size_bytes": 11977040
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "london_#img_0.png",
+            "size_bytes": 1381781
+          },
+          {
+            "path": "london_#img_1.png",
+            "size_bytes": 2463294
+          },
+          {
+            "path": "london_#img_2.png",
+            "size_bytes": 2564938
+          },
+          {
+            "path": "london_#img_3.png",
+            "size_bytes": 1474596
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 5,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 4,
+          "images_embedded": 4,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 5,
+          "textures_count": 4,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "asphalt_injection_monaco",
+      "name": "Monaco Harbor",
+      "playable": true,
+      "length_m": 7249.8,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/asphalt_injection_monaco",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 78173535,
+        "non_meta_size_bytes": 78146210,
+        "file_count": 50,
+        "entry_model": "asphalt_injection_-_monaco.glb",
+        "model_size_bytes": 46712788,
+        "glb_files": [
+          {
+            "path": "asphalt_injection_-_monaco.glb",
+            "size_bytes": 46712788
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "asphalt_injection_-_monaco_0.png",
+            "size_bytes": 2028127
+          },
+          {
+            "path": "asphalt_injection_-_monaco_1.png",
+            "size_bytes": 468704
+          },
+          {
+            "path": "asphalt_injection_-_monaco_10.png",
+            "size_bytes": 2169060
+          },
+          {
+            "path": "asphalt_injection_-_monaco_11.png",
+            "size_bytes": 1658283
+          },
+          {
+            "path": "asphalt_injection_-_monaco_12.png",
+            "size_bytes": 241195
+          },
+          {
+            "path": "asphalt_injection_-_monaco_13.png",
+            "size_bytes": 521668
+          },
+          {
+            "path": "asphalt_injection_-_monaco_14.png",
+            "size_bytes": 1687992
+          },
+          {
+            "path": "asphalt_injection_-_monaco_15.png",
+            "size_bytes": 95868
+          },
+          {
+            "path": "asphalt_injection_-_monaco_16.png",
+            "size_bytes": 2214205
+          },
+          {
+            "path": "asphalt_injection_-_monaco_17.png",
+            "size_bytes": 2135876
+          },
+          {
+            "path": "asphalt_injection_-_monaco_18.png",
+            "size_bytes": 485870
+          },
+          {
+            "path": "asphalt_injection_-_monaco_19.png",
+            "size_bytes": 2147311
+          },
+          {
+            "path": "asphalt_injection_-_monaco_2.png",
+            "size_bytes": 494835
+          },
+          {
+            "path": "asphalt_injection_-_monaco_20.png",
+            "size_bytes": 1987707
+          },
+          {
+            "path": "asphalt_injection_-_monaco_21.png",
+            "size_bytes": 2766141
+          },
+          {
+            "path": "asphalt_injection_-_monaco_22.png",
+            "size_bytes": 2394733
+          },
+          {
+            "path": "asphalt_injection_-_monaco_23.png",
+            "size_bytes": 28608
+          },
+          {
+            "path": "asphalt_injection_-_monaco_3.png",
+            "size_bytes": 563362
+          },
+          {
+            "path": "asphalt_injection_-_monaco_4.png",
+            "size_bytes": 447002
+          },
+          {
+            "path": "asphalt_injection_-_monaco_5.png",
+            "size_bytes": 2239028
+          },
+          {
+            "path": "asphalt_injection_-_monaco_6.png",
+            "size_bytes": 368198
+          },
+          {
+            "path": "asphalt_injection_-_monaco_7.png",
+            "size_bytes": 2198695
+          },
+          {
+            "path": "asphalt_injection_-_monaco_8.png",
+            "size_bytes": 2013569
+          },
+          {
+            "path": "asphalt_injection_-_monaco_9.png",
+            "size_bytes": 77385
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 25,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 24,
+          "images_embedded": 24,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 47,
+          "textures_count": 24,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "asphalt_injection_los_angeles",
+      "name": "Los Angeles",
+      "playable": true,
+      "length_m": 7414.8,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/asphalt_injection_los_angeles",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 60528724,
+        "non_meta_size_bytes": 60507552,
+        "file_count": 38,
+        "entry_model": "asphalt_injection_-_los_angeles.glb",
+        "model_size_bytes": 33721528,
+        "glb_files": [
+          {
+            "path": "asphalt_injection_-_los_angeles.glb",
+            "size_bytes": 33721528
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "asphalt_injection_-_los_angeles_0.png",
+            "size_bytes": 2672649
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_1.png",
+            "size_bytes": 1888622
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_10.png",
+            "size_bytes": 473375
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_11.png",
+            "size_bytes": 266482
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_12.png",
+            "size_bytes": 68929
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_13.png",
+            "size_bytes": 657469
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_14.png",
+            "size_bytes": 2462423
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_15.png",
+            "size_bytes": 247
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_16.png",
+            "size_bytes": 28608
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_17.png",
+            "size_bytes": 365597
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_2.png",
+            "size_bytes": 247
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_3.png",
+            "size_bytes": 593341
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_4.png",
+            "size_bytes": 1478109
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_5.png",
+            "size_bytes": 8081013
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_6.png",
+            "size_bytes": 2173449
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_7.png",
+            "size_bytes": 2699346
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_8.png",
+            "size_bytes": 2513253
+          },
+          {
+            "path": "asphalt_injection_-_los_angeles_9.png",
+            "size_bytes": 362865
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 19,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 18,
+          "images_embedded": 18,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 57,
+          "textures_count": 18,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "asphalt_injection_shanghai",
+      "name": "Shanghai Pudong",
+      "playable": true,
+      "length_m": 7560.9,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/asphalt_injection_shanghai",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 50406532,
+        "non_meta_size_bytes": 50388879,
+        "file_count": 32,
+        "entry_model": "asphalt_injection_-_shanghai.glb",
+        "model_size_bytes": 35622008,
+        "glb_files": [
+          {
+            "path": "asphalt_injection_-_shanghai.glb",
+            "size_bytes": 35622008
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "asphalt_injection_-_shanghai_0.png",
+            "size_bytes": 1567095
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_1.png",
+            "size_bytes": 28608
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_10.png",
+            "size_bytes": 2158079
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_11.png",
+            "size_bytes": 385855
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_12.png",
+            "size_bytes": 2263749
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_13.png",
+            "size_bytes": 241195
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_14.png",
+            "size_bytes": 555216
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_2.png",
+            "size_bytes": 1704914
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_3.png",
+            "size_bytes": 1827084
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_4.png",
+            "size_bytes": 1644444
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_5.png",
+            "size_bytes": 116571
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_6.png",
+            "size_bytes": 108736
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_7.png",
+            "size_bytes": 1602113
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_8.png",
+            "size_bytes": 93132
+          },
+          {
+            "path": "asphalt_injection_-_shanghai_9.png",
+            "size_bytes": 470080
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 16,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 15,
+          "images_embedded": 15,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 16,
+          "textures_count": 15,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "sports_car_racing_paris",
+      "name": "Paris Circuit",
+      "playable": true,
+      "length_m": 8575.6,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/sports_car_racing_paris",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 13368760,
+        "non_meta_size_bytes": 13314718,
+        "file_count": 100,
+        "entry_model": "sports_car_racing_paris.glb",
+        "model_size_bytes": 9946504,
+        "glb_files": [
+          {
+            "path": "sports_car_racing_paris.glb",
+            "size_bytes": 9946504
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "sports_car_racing_paris_0.png",
+            "size_bytes": 374577
+          },
+          {
+            "path": "sports_car_racing_paris_1.png",
+            "size_bytes": 19237
+          },
+          {
+            "path": "sports_car_racing_paris_10.png",
+            "size_bytes": 502625
+          },
+          {
+            "path": "sports_car_racing_paris_11.png",
+            "size_bytes": 1896
+          },
+          {
+            "path": "sports_car_racing_paris_12.png",
+            "size_bytes": 126523
+          },
+          {
+            "path": "sports_car_racing_paris_13.png",
+            "size_bytes": 10090
+          },
+          {
+            "path": "sports_car_racing_paris_14.png",
+            "size_bytes": 16844
+          },
+          {
+            "path": "sports_car_racing_paris_15.png",
+            "size_bytes": 59305
+          },
+          {
+            "path": "sports_car_racing_paris_16.png",
+            "size_bytes": 68448
+          },
+          {
+            "path": "sports_car_racing_paris_17.png",
+            "size_bytes": 53546
+          },
+          {
+            "path": "sports_car_racing_paris_18.png",
+            "size_bytes": 4332
+          },
+          {
+            "path": "sports_car_racing_paris_19.png",
+            "size_bytes": 16374
+          },
+          {
+            "path": "sports_car_racing_paris_2.png",
+            "size_bytes": 381714
+          },
+          {
+            "path": "sports_car_racing_paris_20.png",
+            "size_bytes": 21449
+          },
+          {
+            "path": "sports_car_racing_paris_21.png",
+            "size_bytes": 20070
+          },
+          {
+            "path": "sports_car_racing_paris_22.png",
+            "size_bytes": 13765
+          },
+          {
+            "path": "sports_car_racing_paris_23.png",
+            "size_bytes": 17018
+          },
+          {
+            "path": "sports_car_racing_paris_24.png",
+            "size_bytes": 20723
+          },
+          {
+            "path": "sports_car_racing_paris_25.png",
+            "size_bytes": 18697
+          },
+          {
+            "path": "sports_car_racing_paris_26.png",
+            "size_bytes": 41468
+          },
+          {
+            "path": "sports_car_racing_paris_27.png",
+            "size_bytes": 74462
+          },
+          {
+            "path": "sports_car_racing_paris_28.png",
+            "size_bytes": 29814
+          },
+          {
+            "path": "sports_car_racing_paris_29.png",
+            "size_bytes": 54110
+          },
+          {
+            "path": "sports_car_racing_paris_3.png",
+            "size_bytes": 66529
+          },
+          {
+            "path": "sports_car_racing_paris_30.png",
+            "size_bytes": 2575
+          },
+          {
+            "path": "sports_car_racing_paris_31.png",
+            "size_bytes": 55407
+          },
+          {
+            "path": "sports_car_racing_paris_32.png",
+            "size_bytes": 33342
+          },
+          {
+            "path": "sports_car_racing_paris_33.png",
+            "size_bytes": 5549
+          },
+          {
+            "path": "sports_car_racing_paris_34.png",
+            "size_bytes": 8238
+          },
+          {
+            "path": "sports_car_racing_paris_35.png",
+            "size_bytes": 23032
+          },
+          {
+            "path": "sports_car_racing_paris_36.png",
+            "size_bytes": 18372
+          },
+          {
+            "path": "sports_car_racing_paris_37.png",
+            "size_bytes": 11883
+          },
+          {
+            "path": "sports_car_racing_paris_38.png",
+            "size_bytes": 306
+          },
+          {
+            "path": "sports_car_racing_paris_39.png",
+            "size_bytes": 21369
+          },
+          {
+            "path": "sports_car_racing_paris_4.png",
+            "size_bytes": 448726
+          },
+          {
+            "path": "sports_car_racing_paris_40.png",
+            "size_bytes": 318857
+          },
+          {
+            "path": "sports_car_racing_paris_41.png",
+            "size_bytes": 35395
+          },
+          {
+            "path": "sports_car_racing_paris_42.png",
+            "size_bytes": 58176
+          },
+          {
+            "path": "sports_car_racing_paris_43.png",
+            "size_bytes": 5025
+          },
+          {
+            "path": "sports_car_racing_paris_44.png",
+            "size_bytes": 6456
+          },
+          {
+            "path": "sports_car_racing_paris_45.png",
+            "size_bytes": 7466
+          },
+          {
+            "path": "sports_car_racing_paris_46.png",
+            "size_bytes": 11619
+          },
+          {
+            "path": "sports_car_racing_paris_47.png",
+            "size_bytes": 45628
+          },
+          {
+            "path": "sports_car_racing_paris_48.png",
+            "size_bytes": 31177
+          },
+          {
+            "path": "sports_car_racing_paris_5.png",
+            "size_bytes": 91497
+          },
+          {
+            "path": "sports_car_racing_paris_6.png",
+            "size_bytes": 16815
+          },
+          {
+            "path": "sports_car_racing_paris_7.png",
+            "size_bytes": 49881
+          },
+          {
+            "path": "sports_car_racing_paris_8.png",
+            "size_bytes": 38827
+          },
+          {
+            "path": "sports_car_racing_paris_9.png",
+            "size_bytes": 8980
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 50,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 49,
+          "images_embedded": 49,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 49,
+          "textures_count": 49,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "asphalt_injection_tokyo",
+      "name": "Tokyo Night",
+      "playable": true,
+      "length_m": 9596.7,
+      "menu_data_verified": true,
+      "source_preview_exists": true,
+      "source_folder": "tracks/asphalt_injection_tokyo",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 57076448,
+        "non_meta_size_bytes": 57056762,
+        "file_count": 36,
+        "entry_model": "asphalt_injection7_-_tokyo.glb",
+        "model_size_bytes": 36292808,
+        "glb_files": [
+          {
+            "path": "asphalt_injection7_-_tokyo.glb",
+            "size_bytes": 36292808
+          }
+        ],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "asphalt_injection7_-_tokyo_0.png",
+            "size_bytes": 1738834
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_1.png",
+            "size_bytes": 2292715
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_10.png",
+            "size_bytes": 376118
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_11.png",
+            "size_bytes": 253247
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_12.png",
+            "size_bytes": 9044772
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_13.png",
+            "size_bytes": 161129
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_14.png",
+            "size_bytes": 383181
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_15.png",
+            "size_bytes": 267347
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_16.png",
+            "size_bytes": 182491
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_2.png",
+            "size_bytes": 1597855
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_3.png",
+            "size_bytes": 278513
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_4.png",
+            "size_bytes": 306067
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_5.png",
+            "size_bytes": 28608
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_6.png",
+            "size_bytes": 113934
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_7.png",
+            "size_bytes": 1775369
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_8.png",
+            "size_bytes": 1491069
+          },
+          {
+            "path": "asphalt_injection7_-_tokyo_9.png",
+            "size_bytes": 472705
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 18,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 17,
+          "images_embedded": 17,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 65,
+          "textures_count": 17,
+          "error": null
+        }
+      }
+    }
+  ],
+  "unregistered": [
+    {
+      "id": "barrigaurd and gas station",
+      "name": "Barrigaurd And Gas Station",
+      "kind": "track_or_prop",
+      "playable": false,
+      "source_folder": "tracks/barrigaurd and gas station",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 36198216,
+        "non_meta_size_bytes": 36166279,
+        "file_count": 46,
+        "entry_model": "checkpoint_stop_road_barrier_lowpoly_security.glb",
+        "model_size_bytes": 1614940,
+        "glb_files": [
+          {
+            "path": "checkpoint_stop_road_barrier_lowpoly_security.glb",
+            "size_bytes": 1614940
+          },
+          {
+            "path": "gas-station.glb",
+            "size_bytes": 17641432
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment.glb",
+            "size_bytes": 12673972
+          }
+        ],
+        "extra_glbs": [
+          "gas-station.glb",
+          "indian_highway_toll_plaza__3d_environment.glb"
+        ],
+        "textures": [
+          {
+            "path": "checkpoint_stop_road_barrier_lowpoly_security_0.png",
+            "size_bytes": 1586743
+          },
+          {
+            "path": "gas-station_0.jpg",
+            "size_bytes": 877344
+          },
+          {
+            "path": "gas-station_1.jpg",
+            "size_bytes": 317000
+          },
+          {
+            "path": "gas-station_2.jpg",
+            "size_bytes": 130500
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_0.jpg",
+            "size_bytes": 442188
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_1.png",
+            "size_bytes": 619
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_2.png",
+            "size_bytes": 235
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_3.png",
+            "size_bytes": 216
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_4.png",
+            "size_bytes": 25573
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_5.png",
+            "size_bytes": 43970
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_6.png",
+            "size_bytes": 54006
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_7.png",
+            "size_bytes": 95367
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_0.jpg",
+            "size_bytes": 442188
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_1.png",
+            "size_bytes": 619
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_2.png",
+            "size_bytes": 235
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_3.png",
+            "size_bytes": 216
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_4.png",
+            "size_bytes": 25573
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_5.png",
+            "size_bytes": 43970
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_6.png",
+            "size_bytes": 54006
+          },
+          {
+            "path": "indian_highway_toll_plaza__3d_environment_Image_7.png",
+            "size_bytes": 95367
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [],
+        "meta_files_count": 23,
+        "glb_inspection": {
+          "valid_glb": true,
+          "images_total": 1,
+          "images_embedded": 1,
+          "external_uris": [],
+          "missing_external_uris": [],
+          "materials_count": 2,
+          "textures_count": 1,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "chennai_street_circuit",
+      "name": "Chennai Street Circuit",
+      "kind": "track_or_prop",
+      "playable": false,
+      "source_folder": "tracks/chennai_street_circuit",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 132334665,
+        "non_meta_size_bytes": 132334600,
+        "file_count": 3,
+        "entry_model": null,
+        "model_size_bytes": null,
+        "glb_files": [],
+        "extra_glbs": [],
+        "textures": [],
+        "materials_and_scenes": [],
+        "source_3d": [
+          {
+            "path": "gk.blend",
+            "size_bytes": 130477044
+          },
+          {
+            "path": "gk.blend1",
+            "size_bytes": 1857556
+          }
+        ],
+        "other_files": [],
+        "meta_files_count": 1,
+        "glb_inspection": null
+      }
+    },
+    {
+      "id": "previews",
+      "name": "Previews",
+      "kind": "track_or_prop",
+      "playable": false,
+      "source_folder": "tracks/previews",
+      "scan": {
+        "exists": true,
+        "folder_size_bytes": 2430709,
+        "non_meta_size_bytes": 2419834,
+        "file_count": 23,
+        "entry_model": null,
+        "model_size_bytes": null,
+        "glb_files": [],
+        "extra_glbs": [],
+        "textures": [
+          {
+            "path": "asphalt_8_nevada.png",
+            "size_bytes": 615818
+          },
+          {
+            "path": "asphalt_injection_los_angeles.png",
+            "size_bytes": 179092
+          },
+          {
+            "path": "asphalt_injection_monaco.png",
+            "size_bytes": 257107
+          },
+          {
+            "path": "asphalt_injection_shanghai.png",
+            "size_bytes": 119056
+          },
+          {
+            "path": "asphalt_injection_tokyo.png",
+            "size_bytes": 182336
+          },
+          {
+            "path": "burnin_rubber_4_jungle.png",
+            "size_bytes": 8907
+          },
+          {
+            "path": "gt_racing_2_glen_canyon_dam.png",
+            "size_bytes": 759674
+          },
+          {
+            "path": "mid_field_raceway.png",
+            "size_bytes": 27696
+          },
+          {
+            "path": "nfs_shift_mobile_london.png",
+            "size_bytes": 15035
+          },
+          {
+            "path": "sports_car_racing_paris.png",
+            "size_bytes": 219899
+          },
+          {
+            "path": "trial_mountain_circuit.png",
+            "size_bytes": 33685
+          }
+        ],
+        "materials_and_scenes": [],
+        "source_3d": [],
+        "other_files": [
+          {
+            "path": "bounds.json",
+            "size_bytes": 1529
+          }
+        ],
+        "meta_files_count": 11,
+        "glb_inspection": null
+      }
+    }
+  ],
+  "missing_items": [
+    {
+      "type": "unregistered_track",
+      "id": "chennai_street_circuit",
+      "issue": "No exported .glb/.gltf model found (only Blender/source files)"
+    }
+  ]
+}

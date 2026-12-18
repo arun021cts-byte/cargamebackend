@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cargameassets/manifest/schema/car_schema.json",
+  "title": "Car Asset Manifest Entry",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "category",
+    "version",
+    "playable",
+    "enabled",
+    "source_folder",
+    "entry_model",
+    "package",
+    "package_size_bytes",
+    "model_size_bytes",
+    "download_url",
+    "thumbnail",
+    "sha256"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique car identifier preserved from the source game."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": ["standard", "reward", "ai"]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "playable": {
+      "type": "boolean"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "source_folder": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry_model": {
+      "type": ["string", "null"]
+    },
+    "package": {
+      "type": "string",
+      "minLength": 1
+    },
+    "package_size_bytes": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "model_size_bytes": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "download_url": {
+      "type": ["string", "null"]
+    },
+    "thumbnail": {
+      "type": ["string", "null"]
+    },
+    "sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

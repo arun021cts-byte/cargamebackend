@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_version": "1.0.0",
+  "repository_name": "cargameassets",
+  "generated_at_utc": "2026-12-18T07:50:10.048106+00:00",
+  "cars_manifest": "manifest/cars.json",
+  "tracks_manifest": "manifest/tracks.json",
+  "release_base_url": "",
+  "cars_count": 23,
+  "tracks_count": 11
+}

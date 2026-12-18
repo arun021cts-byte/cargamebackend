@@ -1,0 +1,35 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# Temporary files, logs, and caches
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+*.log
+.cache/
+
+# Build outputs
+build/
+dist/
+*.egg-info/
+
+# Godot import/editor caches
+.godot/
+*.import
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Optional: uncomment if storing large ZIP packages only in GitHub Releases
+# packages/**/*.zip
